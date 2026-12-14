@@ -1,4 +1,10 @@
+class_name GamePlayer
+
 extends CharacterBody2D
+
+signal coin_collected
+signal powerup_status_changed(kind: int, active: bool, duration: float)
+signal score_bonus(amount: int)
 
 @export_group("Jetpack Physics")
 @export var gravity: float = 1200.0          # Downward pull when not thrusting
@@ -11,6 +17,61 @@ extends CharacterBody2D
 @export var tilt_speed: float = 10.0
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
+
+const LOLA_SHIELD_DURATION: float = 7.0
+const PUTO_DASH_DURATION: float = 4.0
+const PAROL_DURATION: float = 5.0
+const MAGNET_DURATION: float = 10.0
+const DASH_SCORE_BONUS: int = 50
+
+var _powerup_timers: Dictionary = {}
+var _trail_timer: float = 0.0
+
+func _process(delta: float) -> void:
+	for kind_value in _powerup_timers.keys():
+		var kind: int = int(kind_value)
+		var remaining: float = maxf(float(_powerup_timers[kind]) - delta, 0.0)
+		if remaining == 0.0:
+			_powerup_timers.erase(kind)
+			powerup_status_changed.emit(kind, false, 0.0)
+		else:
+			_powerup_timers[kind] = remaining
+
+	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
+		_trail_timer -= delta
+		if _trail_timer <= 0.0:
+			_spawn_dash_trail()
+			_trail_timer = 0.05
+
+func collect_pickup(kind: int) -> void:
+	match kind:
+		Pickup.Kind.COIN:
+			coin_collected.emit()
+		Pickup.Kind.LOLA_BLESSING:
+			_activate_powerup(kind, LOLA_SHIELD_DURATION)
+		Pickup.Kind.PUTO_BUMBONG:
+			_activate_powerup(kind, PUTO_DASH_DURATION)
+		Pickup.Kind.PAROL:
+			_activate_powerup(kind, PAROL_DURATION)
+		Pickup.Kind.BIBINGKA_MAGNET:
+			_activate_powerup(kind, MAGNET_DURATION)
+
+func handle_obstacle_collision(obstacle: BaseObstacle) -> void:
+	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
+		if obstacle.is_light_obstacle:
+			obstacle.queue_free()
+			score_bonus.emit(DASH_SCORE_BONUS)
+		return
+
+	if _effect_is_active(Pickup.Kind.LOLA_BLESSING):
+		_powerup_timers.erase(Pickup.Kind.LOLA_BLESSING)
+		powerup_status_changed.emit(Pickup.Kind.LOLA_BLESSING, false, 0.0)
+		return
+
+	get_tree().call_group("game_manager", "trigger_game_over", obstacle.name)
+
+func is_magnet_active() -> bool:
+	return _effect_is_active(Pickup.Kind.BIBINGKA_MAGNET)
 
 func _physics_process(delta: float) -> void:
 	# 1. Check if the player is holding jump/thrust (Spacebar, or Left Click)
@@ -48,3 +109,33 @@ func _physics_process(delta: float) -> void:
 	# Smoothly tilt sprite based on vertical velocity
 	var target_angle: float = clamp((velocity.y / max_fall_speed) * max_tilt_degrees, -max_tilt_degrees, max_tilt_degrees)
 	anim.rotation_degrees = lerp(anim.rotation_degrees, target_angle, tilt_speed * delta)
+
+func _activate_powerup(kind: int, duration: float) -> void:
+	var remaining: float = maxf(float(_powerup_timers.get(kind, 0.0)), duration)
+	_powerup_timers[kind] = remaining
+	powerup_status_changed.emit(kind, true, remaining)
+
+func _effect_is_active(kind: int) -> bool:
+	return float(_powerup_timers.get(kind, 0.0)) > 0.0
+
+func _spawn_dash_trail() -> void:
+	var particle := Polygon2D.new()
+	var points := PackedVector2Array()
+	var radius: float = randf_range(2.5, 4.5)
+	for index in range(8):
+		var angle: float = TAU * float(index) / 8.0
+		points.append(Vector2(cos(angle), sin(angle)) * radius)
+
+	particle.polygon = points
+	var trail_colors: Array[Color] = [
+		Color(0.35, 0.12, 0.48),
+		Color(0.92, 0.86, 0.73)
+	]
+	particle.color = trail_colors.pick_random()
+	particle.position = Vector2(-18.0, randf_range(-32.0, -14.0))
+	add_child(particle)
+
+	var tween := create_tween()
+	tween.tween_property(particle, "position", particle.position + Vector2(-28.0, 0.0), 0.35)
+	tween.parallel().tween_property(particle, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(particle.queue_free)
