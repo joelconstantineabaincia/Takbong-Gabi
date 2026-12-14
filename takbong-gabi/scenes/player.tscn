@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d08juuo5bs1wx"]
 
-[ext_resource type="Texture2D" uid="uid://cg8381xa3sw6i" path="res://assets/sprites/takbong-gabi_player_placeholder.png" id="1_3vyb7"]
+[ext_resource type="Texture2D" uid="uid://cg8381xa3sw6i" path="res://assets/sprites/player_run.png" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://vn63dtndmpfw" path="res://scripts/player.gd" id="1_g2els"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_g2els"]

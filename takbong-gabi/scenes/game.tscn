@@ -1,20 +1,74 @@
 [gd_scene format=3 uid="uid://c4ahv0h8jigtv"]
 
 [ext_resource type="PackedScene" uid="uid://d08juuo5bs1wx" path="res://scenes/player.tscn" id="1_uwrxv"]
+[ext_resource type="Texture2D" uid="uid://wtjucf5ggyi6" path="res://assets/sprites/simbang-gabi_temp_background.png" id="1_yqjtg"]
+[ext_resource type="Script" uid="uid://cryr00nxn3j4r" path="res://scripts/hud.gd" id="3_lnu2h"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_uwrxv"]
 
 [node name="Game" type="Node2D" unique_id=1846685526]
 
+[node name="TempBackground" type="Parallax2D" parent="." unique_id=1153079370]
+scroll_offset = Vector2(139, 212)
+repeat_size = Vector2(1152, 0)
+autoscroll = Vector2(-20, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="TempBackground" unique_id=1563685593]
+position = Vector2(-144, -215)
+scale = Vector2(0.6744792, 0.6743827)
+texture = ExtResource("1_yqjtg")
+centered = false
+
 [node name="Player" parent="." unique_id=170185957 instance=ExtResource("1_uwrxv")]
-position = Vector2(58, 27)
+position = Vector2(197, 239)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=598920933]
-position = Vector2(58, 0)
+anchor_mode = 0
 zoom = Vector2(1.5, 1.5)
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=308141053]
-position = Vector2(58, 188)
+[node name="SkyLayer" type="StaticBody2D" parent="." unique_id=1545824650]
+position = Vector2(197, 400)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1564192380]
+[node name="Sky" type="CollisionShape2D" parent="SkyLayer" unique_id=1196330207]
+position = Vector2(0, -378)
+rotation = -3.1415927
 shape = SubResource("WorldBoundaryShape2D_uwrxv")
+
+[node name="GroundLayer" type="StaticBody2D" parent="." unique_id=308141053]
+position = Vector2(197, 400)
+
+[node name="Ground" type="CollisionShape2D" parent="GroundLayer" unique_id=1298292966]
+shape = SubResource("WorldBoundaryShape2D_uwrxv")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=993947601]
+script = ExtResource("3_lnu2h")
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=196472507]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.000061
+offset_top = -5.0000305
+offset_right = 1.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.0045849, 1.0045849)
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/MarginContainer" unique_id=2110209982]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+
+[node name="ScoreLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=1188150550]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "0000m"
+
+[node name="HighscoreLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=971886736]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "0000m"

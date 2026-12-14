@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg8381xa3sw6i"
-path="res://.godot/imported/takbong-gabi_player_placeholder.png-34cd90e19ba42180d997ae54013ad52a.ctex"
+uid="uid://wtjucf5ggyi6"
+path="res://.godot/imported/simbang-gabi_temp_background.png-530f6cfabd685c28b4f42d1e5fd337f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/takbong-gabi_player_placeholder.png"
-dest_files=["res://.godot/imported/takbong-gabi_player_placeholder.png-34cd90e19ba42180d997ae54013ad52a.ctex"]
+source_file="res://assets/sprites/simbang-gabi_temp_background.png"
+dest_files=["res://.godot/imported/simbang-gabi_temp_background.png-530f6cfabd685c28b4f42d1e5fd337f6.ctex"]
 
 [params]
 
