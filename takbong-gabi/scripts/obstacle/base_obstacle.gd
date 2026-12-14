@@ -5,7 +5,6 @@ extends Area2D
 @export var speed: float = 300.0
 @export var extra_speed: float = 0.0
 @export var rush_eligible: bool = false
-@export var is_light_obstacle: bool = false
 
 var _wavy_rush: bool = false
 var _wave_amplitude: float = 0.0
