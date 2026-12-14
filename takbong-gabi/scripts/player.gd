@@ -26,6 +26,7 @@ const DASH_SCORE_BONUS: int = 50
 
 var _powerup_timers: Dictionary = {}
 var _trail_timer: float = 0.0
+var _dash_y: float = 0.0
 
 func _process(delta: float) -> void:
 	for kind_value in _powerup_timers.keys():
@@ -58,9 +59,8 @@ func collect_pickup(kind: int) -> void:
 
 func handle_obstacle_collision(obstacle: BaseObstacle) -> void:
 	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
-		if obstacle.is_light_obstacle:
-			obstacle.queue_free()
-			score_bonus.emit(DASH_SCORE_BONUS)
+		obstacle.queue_free()
+		score_bonus.emit(DASH_SCORE_BONUS)
 		return
 
 	if _effect_is_active(Pickup.Kind.LOLA_BLESSING):
@@ -74,6 +74,12 @@ func is_magnet_active() -> bool:
 	return _effect_is_active(Pickup.Kind.BIBINGKA_MAGNET)
 
 func _physics_process(delta: float) -> void:
+	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
+		velocity = Vector2.ZERO
+		global_position.y = _dash_y
+		anim.rotation_degrees = 0.0
+		return
+
 	# 1. Check if the player is holding jump/thrust (Spacebar, or Left Click)
 	var is_thrusting: bool = Input.is_action_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
@@ -113,6 +119,8 @@ func _physics_process(delta: float) -> void:
 func _activate_powerup(kind: int, duration: float) -> void:
 	var remaining: float = maxf(float(_powerup_timers.get(kind, 0.0)), duration)
 	_powerup_timers[kind] = remaining
+	if kind == Pickup.Kind.PUTO_BUMBONG:
+		_dash_y = global_position.y
 	powerup_status_changed.emit(kind, true, remaining)
 
 func _effect_is_active(kind: int) -> bool:

@@ -46,7 +46,7 @@ func _on_restart_pressed() -> void:
 
 func _on_powerup_status_changed(kind: int, active: bool, _duration: float) -> void:
 	if kind == Pickup.Kind.PUTO_BUMBONG:
-		var speed_multiplier: float = 1.5 if active else 1.0
+		var speed_multiplier: float = 3.0 if active else 1.0
 		scrolling_map.set("current_speed", _normal_scroll_speed * speed_multiplier)
 
 # Strips trailing numbers like "Jeepney2" -> "Jeepney" for cleaner UI text
