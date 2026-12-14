@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://chxiky240sn8f"]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_1104r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lwcct"]
+size = Vector2(42, 30)
+
+[node name="Bird" unique_id=66422687 instance=ExtResource("1_1104r")]
+
+[node name="ColorRect" parent="." index="0" unique_id=1644777260]
+offset_left = -27.5
+offset_top = -20.0
+offset_right = 27.5
+offset_bottom = 20.0
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=418667792]
+shape = SubResource("RectangleShape2D_lwcct")

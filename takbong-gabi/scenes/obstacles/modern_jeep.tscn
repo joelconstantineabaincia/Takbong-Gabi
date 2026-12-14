@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bhh8vtnwvikty"]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_crmc8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mp2x7"]
+size = Vector2(120, 70)
+
+[node name="Modern Jeep" unique_id=66422687 instance=ExtResource("1_crmc8")]
+
+[node name="ColorRect" parent="." index="0" unique_id=1644777260]
+offset_left = -72.5
+offset_top = -42.5
+offset_right = 72.5
+offset_bottom = 42.5
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=418667792]
+shape = SubResource("RectangleShape2D_mp2x7")

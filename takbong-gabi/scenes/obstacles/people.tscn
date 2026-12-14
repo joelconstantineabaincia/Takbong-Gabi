@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://7qox6q4qx4fm"]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_vu4ok"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u87on"]
+size = Vector2(30, 62)
+
+[node name="People" unique_id=66422687 instance=ExtResource("1_vu4ok")]
+
+[node name="ColorRect" parent="." index="0" unique_id=1644777260]
+offset_left = -20.0
+offset_top = -37.5
+offset_right = 20.0
+offset_bottom = 32.5
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=418667792]
+shape = SubResource("RectangleShape2D_u87on")

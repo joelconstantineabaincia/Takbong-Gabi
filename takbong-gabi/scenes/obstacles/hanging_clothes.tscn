@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://diqduu556nv7p"]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_tq68s"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bcdv7"]
+size = Vector2(105, 50)
+
+[node name="Hanging Clothes" unique_id=66422687 instance=ExtResource("1_tq68s")]
+
+[node name="ColorRect" parent="." index="0" unique_id=1644777260]
+offset_left = -65.0
+offset_top = -32.5
+offset_right = 65.0
+offset_bottom = 32.5
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=418667792]
+shape = SubResource("RectangleShape2D_bcdv7")

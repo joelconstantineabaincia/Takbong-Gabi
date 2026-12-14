@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bohdogy83fs0r"]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_mn6b4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ryy8n"]
+size = Vector2(85, 60)
+
+[node name="Umbrella" unique_id=66422687 instance=ExtResource("1_mn6b4")]
+
+[node name="ColorRect" parent="." index="0" unique_id=1644777260]
+offset_left = -55.0
+offset_top = -45.0
+offset_right = 55.0
+offset_bottom = 45.0
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=418667792]
+shape = SubResource("RectangleShape2D_ryy8n")
