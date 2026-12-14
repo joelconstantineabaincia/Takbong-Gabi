@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://xpkpqxp4reis" path="res://scripts/game.gd" id="1_lnu2h"]
 [ext_resource type="PackedScene" uid="uid://d08juuo5bs1wx" path="res://scenes/player.tscn" id="1_uwrxv"]
 [ext_resource type="PackedScene" uid="uid://dil7ddjldnssv" path="res://scenes/map/scrolling_map.tscn" id="2_yqjtg"]
+[ext_resource type="PackedScene" uid="uid://bewxsd6vclehx" path="res://scenes/hud.tscn" id="4_lbhrr"]
 
 [node name="Game" type="Node2D" unique_id=1846685526 groups=["game_manager"]]
 script = ExtResource("1_lnu2h")
@@ -15,6 +16,8 @@ position = Vector2(180, 450)
 [node name="Camera2D" type="Camera2D" parent="." unique_id=598920933]
 position = Vector2(58, 0)
 anchor_mode = 0
+
+[node name="Hud" parent="." unique_id=1767312099 instance=ExtResource("4_lbhrr")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1973379268]
 

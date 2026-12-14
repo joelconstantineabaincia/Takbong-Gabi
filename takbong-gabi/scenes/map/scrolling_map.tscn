@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://bohdogy83fs0r" path="res://scenes/obstacles/umbrella.tscn" id="8_hkjin"]
 [ext_resource type="PackedScene" uid="uid://d33dnvyvaa4sp" path="res://scenes/obstacles/traffic_light.tscn" id="9_vcjm3"]
 [ext_resource type="PackedScene" uid="uid://chxiky240sn8f" path="res://scenes/obstacles/bird.tscn" id="10_4wnd0"]
+[ext_resource type="Script" path="res://scripts/pickup_spawner.gd" id="11_pickup_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/pickup.tscn" id="12_pickup"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_jjf4c"]
 
@@ -82,3 +84,13 @@ position = Vector2(1250, 300)
 
 [node name="TopSpawn" type="Marker2D" parent="ObstacleSpawner" unique_id=1591259633]
 position = Vector2(1250, 95)
+
+[node name="PickupSpawner" type="Node2D" parent="."]
+script = ExtResource("11_pickup_spawner")
+pickup_scene = ExtResource("12_pickup")
+
+[node name="CoinTimer" type="Timer" parent="PickupSpawner"]
+one_shot = true
+
+[node name="PowerupTimer" type="Timer" parent="PickupSpawner"]
+one_shot = true
