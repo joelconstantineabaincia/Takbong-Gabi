@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cmcbkgwk5l0nj"]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_7u0uk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j3txj"]
+size = Vector2(150, 78)
+
+[node name="Jeepney" unique_id=66422687 instance=ExtResource("1_7u0uk")]
+
+[node name="ColorRect" parent="." index="0" unique_id=1644777260]
+offset_left = -90.0
+offset_top = -47.5
+offset_right = 90.0
+offset_bottom = 47.5
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=418667792]
+shape = SubResource("RectangleShape2D_j3txj")

@@ -1,20 +1,15 @@
 [gd_scene format=3 uid="uid://c4ahv0h8jigtv"]
 
 [ext_resource type="PackedScene" uid="uid://d08juuo5bs1wx" path="res://scenes/player.tscn" id="1_uwrxv"]
-
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_uwrxv"]
+[ext_resource type="PackedScene" uid="uid://dil7ddjldnssv" path="res://scenes/map/scrolling_map.tscn" id="2_yqjtg"]
 
 [node name="Game" type="Node2D" unique_id=1846685526]
 
+[node name="ScrollingMap" parent="." unique_id=837859114 instance=ExtResource("2_yqjtg")]
+
 [node name="Player" parent="." unique_id=170185957 instance=ExtResource("1_uwrxv")]
-position = Vector2(58, 27)
+position = Vector2(180, 450)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=598920933]
 position = Vector2(58, 0)
-zoom = Vector2(1.5, 1.5)
-
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=308141053]
-position = Vector2(58, 188)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1564192380]
-shape = SubResource("WorldBoundaryShape2D_uwrxv")
+anchor_mode = 0

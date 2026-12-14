@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://ptw4n00qfr8f"]
+
+[ext_resource type="Script" uid="uid://cfaftugtdfxrv" path="res://scripts/obstacle/base_obstacle.gd" id="1_j3txj"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jjf4c"]
+
+[node name="BaseObstacle" type="Area2D" unique_id=66422687]
+script = ExtResource("1_j3txj")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1644777260]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=418667792]
+shape = SubResource("RectangleShape2D_jjf4c")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

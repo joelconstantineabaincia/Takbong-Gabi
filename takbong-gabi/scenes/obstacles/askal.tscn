@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://dbtskoxsc8rfk"]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_p8r5d"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qum0j"]
+size = Vector2(44, 30)
+
+[node name="Askal" unique_id=66422687 instance=ExtResource("1_p8r5d")]
+
+[node name="ColorRect" parent="." index="0" unique_id=1644777260]
+offset_left = -27.5
+offset_top = -20.0
+offset_right = 27.5
+offset_bottom = 20.0
+offset_transform_position = Vector2(-27.5, -20)
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=418667792]
+shape = SubResource("RectangleShape2D_qum0j")
