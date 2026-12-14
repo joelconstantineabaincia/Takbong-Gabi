@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://c4ahv0h8jigtv"]
 
+[ext_resource type="Script" uid="uid://xpkpqxp4reis" path="res://scripts/game.gd" id="1_lnu2h"]
 [ext_resource type="PackedScene" uid="uid://d08juuo5bs1wx" path="res://scenes/player.tscn" id="1_uwrxv"]
 [ext_resource type="PackedScene" uid="uid://dil7ddjldnssv" path="res://scenes/map/scrolling_map.tscn" id="2_yqjtg"]
 
-[node name="Game" type="Node2D" unique_id=1846685526]
+[node name="Game" type="Node2D" unique_id=1846685526 groups=["game_manager"]]
+script = ExtResource("1_lnu2h")
 
 [node name="ScrollingMap" parent="." unique_id=837859114 instance=ExtResource("2_yqjtg")]
 
@@ -13,3 +15,54 @@ position = Vector2(180, 450)
 [node name="Camera2D" type="Camera2D" parent="." unique_id=598920933]
 position = Vector2(58, 0)
 anchor_mode = 0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1973379268]
+
+[node name="GameOverUI" type="Control" parent="CanvasLayer" unique_id=1646753599]
+process_mode = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer/GameOverUI" unique_id=1393789948]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.69803923)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/GameOverUI" unique_id=1215788046]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/GameOverUI/VBoxContainer" unique_id=982185299]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "LATE SA MISA!"
+horizontal_alignment = 1
+
+[node name="ReasonLabel" type="Label" parent="CanvasLayer/GameOverUI/VBoxContainer" unique_id=1388757649]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Hit by: Obstacle"
+
+[node name="RestartButton" type="Button" parent="CanvasLayer/GameOverUI/VBoxContainer" unique_id=1266623410]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Takbo Ulit (Space)"
