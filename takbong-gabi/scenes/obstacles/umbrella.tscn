@@ -6,6 +6,8 @@
 size = Vector2(85, 60)
 
 [node name="Umbrella" unique_id=66422687 instance=ExtResource("1_mn6b4")]
+rush_eligible = true
+is_light_obstacle = true
 
 [node name="ColorRect" parent="." index="0" unique_id=1644777260]
 offset_left = -55.0

@@ -6,6 +6,7 @@
 size = Vector2(150, 78)
 
 [node name="Jeepney" unique_id=66422687 instance=ExtResource("1_7u0uk")]
+rush_eligible = true
 
 [node name="ColorRect" parent="." index="0" unique_id=1644777260]
 offset_left = -90.0

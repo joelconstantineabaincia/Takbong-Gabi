@@ -10,6 +10,14 @@ extends Node2D
 @onready var middle_spawn: Marker2D = $MiddleSpawn
 @onready var top_spawn: Marker2D = $TopSpawn
 
+const RUSH_START_DELAY: float = 12.0
+const RUSH_RAMP_DURATION: float = 75.0
+
+var elapsed_time: float = 0.0
+
+func _process(delta: float) -> void:
+	elapsed_time += delta
+
 func _ready() -> void:
 	timer.timeout.connect(_on_timer_timeout)
 	
@@ -42,7 +50,10 @@ func _on_timer_timeout() -> void:
 		return
 	
 	var scene: PackedScene = pool.pick_random()
-	var obstacle: Area2D = scene.instantiate()
+	var obstacle := scene.instantiate() as BaseObstacle
+	if obstacle == null:
+		push_error("Obstacle scene must inherit BaseObstacle: " + scene.resource_path)
+		return
 	
 	# Spawn just past the right edge of whatever viewport width is active
 	var spawn_x: float = get_viewport_rect().size.x + 120.0
@@ -57,7 +68,16 @@ func _on_timer_timeout() -> void:
 	obstacle.position = Vector2(spawn_x, spawn_y)
 	
 	# Match the obstacle's base speed to ScrollingMap's current_speed
-	if "current_speed" in get_parent() and "speed" in obstacle:
-		obstacle.speed = get_parent().current_speed
+	if "current_speed" in get_parent():
+		obstacle.speed = get_parent().get("current_speed")
+
+	if obstacle.rush_eligible and elapsed_time >= RUSH_START_DELAY:
+		var progress: float = clampf((elapsed_time - RUSH_START_DELAY) / RUSH_RAMP_DURATION, 0.0, 1.0)
+		var rush_chance: float = lerpf(0.15, 0.6, progress)
+		if randf() < rush_chance:
+			var is_wavy: bool = randf() < 0.5
+			var speed_bonus: float = obstacle.speed * lerpf(0.6, 1.1, progress)
+			var wave_amplitude: float = lerpf(34.0, 52.0, progress)
+			obstacle.start_rush(is_wavy, speed_bonus, wave_amplitude, 2.4)
 	
 	add_child(obstacle, true)

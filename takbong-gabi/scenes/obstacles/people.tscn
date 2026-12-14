@@ -6,6 +6,8 @@
 size = Vector2(30, 62)
 
 [node name="People" unique_id=66422687 instance=ExtResource("1_vu4ok")]
+rush_eligible = true
+is_light_obstacle = true
 
 [node name="ColorRect" parent="." index="0" unique_id=1644777260]
 offset_left = -20.0
