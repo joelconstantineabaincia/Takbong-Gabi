@@ -7,7 +7,6 @@ size = Vector2(42, 30)
 
 [node name="Bird" unique_id=66422687 instance=ExtResource("1_1104r")]
 rush_eligible = true
-is_light_obstacle = true
 
 [node name="ColorRect" parent="." index="0" unique_id=1644777260]
 offset_left = -27.5
