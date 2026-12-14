@@ -30,20 +30,20 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	# 5. Update animations and subtle tilt
-	_update_visuals(delta, is_thrusting)
+	#_update_visuals(delta, is_thrusting)
 
-func _update_visuals(delta: float, is_thrusting: bool) -> void:
-	# Switch animations based on ground vs. air state
-	if is_on_floor():
-		if anim.animation != "run":
-			anim.play("run")
-	else:
-		if is_thrusting:
-			if anim.animation != "fly": # Fallback to "jump" if you named it that
-				anim.play("fly")
-		else:
-			if anim.animation != "fall":
-				anim.play("fall")
+#func _update_visuals(delta: float, is_thrusting: bool) -> void:
+	## Switch animations based on ground vs. air state
+	#if is_on_floor():
+		#if anim.animation != "run":
+			#anim.play("run")
+	#else:
+		#if is_thrusting:
+			#if anim.animation != "fly": # Fallback to "jump" if you named it that
+				#anim.play("fly")
+		#else:
+			#if anim.animation != "fall":
+				#anim.play("fall")
 
 	# Smoothly tilt sprite based on vertical velocity
 	var target_angle: float = clamp((velocity.y / max_fall_speed) * max_tilt_degrees, -max_tilt_degrees, max_tilt_degrees)
