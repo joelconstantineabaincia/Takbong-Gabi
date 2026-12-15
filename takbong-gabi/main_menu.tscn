@@ -293,7 +293,7 @@ layout_mode = 2
 label_settings = SubResource("LabelSettings_Distance")
 script = ExtResource("23_wave_text")
 wave_vertical_offset = -18.0
-text = "0000m"
+text = "0m"
 horizontal_alignment = 1
 vertical_alignment = 1
 

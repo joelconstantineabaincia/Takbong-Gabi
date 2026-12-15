@@ -204,7 +204,7 @@ theme_override_constants/separation = 16
 alignment = 1
 
 [node name="RestartButton" type="Button" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions" unique_id=1266623410]
-custom_minimum_size = Vector2(220, 64)
+custom_minimum_size = Vector2(260, 72)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_pixel_font")
 theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
@@ -215,7 +215,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_GameOverRestartButtonP
 text = "RESTART"
 
 [node name="StartScreenButton" type="Button" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions"]
-custom_minimum_size = Vector2(260, 64)
+custom_minimum_size = Vector2(190, 48)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_pixel_font")
 theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)

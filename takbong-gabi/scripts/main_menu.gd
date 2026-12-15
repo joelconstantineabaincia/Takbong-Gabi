@@ -153,7 +153,7 @@ func _refresh_menu_stats() -> void:
 		var top_score: Array[Dictionary] = LEADERBOARD_STORE.top_scores_from_data(data, 1)
 		if not top_score.is_empty():
 			player_best = int(top_score[0]["score"])
-	best_distance_label.text = "%04dm" % player_best
+	best_distance_label.text = "%dm" % player_best
 
 	var top_records: Array[Dictionary] = LEADERBOARD_STORE.top_scores_from_data(data, 5)
 	for index in range(leaderboard_rows.get_child_count()):
