@@ -6,32 +6,63 @@ extends Node2D
 @onready var hud: GameHUD = $Hud/HUD
 @onready var player: GamePlayer = $Player
 @onready var scrolling_map: Node2D = $ScrollingMap
+@onready var obstacle_timer: Timer = get_node_or_null("ScrollingMap/ObstacleSpawner/Timer")
 
 var is_game_over: bool = false
 var can_restart: bool = false
-var _normal_scroll_speed: float = 0.0
+
+var _base_scroll_speed: float = 250.0
+var _base_meters_per_sec: float = 15.0
+var _base_spawn_wait: float = 1.8
+
+var _night_speed_multiplier: float = 1.0
+var _dash_speed_multiplier: float = 1.0
 
 func _ready() -> void:
-	_normal_scroll_speed = float(scrolling_map.get("current_speed"))
+	_base_scroll_speed = float(scrolling_map.get("current_speed"))
+	_base_meters_per_sec = hud.meters_per_second
+	if obstacle_timer:
+		_base_spawn_wait = obstacle_timer.wait_time
+
 	game_over_ui.hide()
 	restart_button.pressed.connect(_on_restart_pressed)
 	player.coin_collected.connect(hud.collect_coin)
 	player.powerup_status_changed.connect(hud.set_powerup_status)
 	player.powerup_status_changed.connect(_on_powerup_status_changed)
 	player.score_bonus.connect(hud.add_score_bonus)
+	hud.night_changed.connect(_on_night_changed)
+
+func _on_night_changed(new_night: int) -> void:
+	# +15% speed per Night (Night 1 = 1.0x -> Night 9 = 2.2x)
+	_night_speed_multiplier = 1.0 + float(new_night - 1) * 0.15
+	_apply_speed_scaling()
+
+	# Spawn obstacles faster each Night (down to 50% of initial timer wait)
+	if obstacle_timer:
+		var spawn_scale: float = maxf(1.0 - float(new_night - 1) * 0.065, 0.5)
+		obstacle_timer.wait_time = _base_spawn_wait * spawn_scale
+
+func _on_powerup_status_changed(kind: int, active: bool, _duration: float) -> void:
+	if kind == Pickup.Kind.PUTO_BUMBONG:
+		_dash_speed_multiplier = 3.0 if active else 1.0
+		_apply_speed_scaling()
+
+func _apply_speed_scaling() -> void:
+	var total_speed: float = _base_scroll_speed * _night_speed_multiplier * _dash_speed_multiplier
+	scrolling_map.set("current_speed", total_speed)
+	hud.meters_per_second = _base_meters_per_sec * _night_speed_multiplier
 
 func trigger_game_over(obstacle_name: String) -> void:
 	if is_game_over:
 		return
-	
+
 	is_game_over = true
 	hud.stop_and_save()
 	can_restart = false
 	reason_label.text = "Nasagasaan ng: " + _clean_obstacle_name(obstacle_name)
 	game_over_ui.show()
 	get_tree().paused = true
-	
-	# Tiny 0.3s buffer so mashing Jump right as you crash doesn't skip the screen
+
 	await get_tree().create_timer(0.3, true, false, true).timeout
 	can_restart = true
 	restart_button.grab_focus()
@@ -44,11 +75,5 @@ func _on_restart_pressed() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
-func _on_powerup_status_changed(kind: int, active: bool, _duration: float) -> void:
-	if kind == Pickup.Kind.PUTO_BUMBONG:
-		var speed_multiplier: float = 3.0 if active else 1.0
-		scrolling_map.set("current_speed", _normal_scroll_speed * speed_multiplier)
-
-# Strips trailing numbers like "Jeepney2" -> "Jeepney" for cleaner UI text
 func _clean_obstacle_name(raw_name: String) -> String:
 	return raw_name.rstrip("0123456789")

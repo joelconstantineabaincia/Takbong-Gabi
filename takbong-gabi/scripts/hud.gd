@@ -2,11 +2,15 @@ class_name GameHUD
 
 extends CanvasLayer
 
-@export var meters_per_second: float = 15.0 # Increase as game speeds up
+signal night_changed(new_night: int)
+
+@export var meters_per_second: float = 15.0
+@export var meters_per_night: float = 1000.0 # Advance 1 Night every 1000m (Night 9 at 9000m)
 
 @onready var score_label: Label = $MarginContainer/VBoxContainer/ScoreLabel
 @onready var highscore_label: Label = $MarginContainer/VBoxContainer/HighscoreLabel
 @onready var coin_label: Label = $MarginContainer/VBoxContainer/CoinLabel
+@onready var night_label: Label = get_node_or_null("MarginContainer/VBoxContainer/NightLabel")
 @onready var lola_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/LolaIcon
 @onready var puto_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/PutoIcon
 @onready var parol_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/ParolIcon
@@ -14,8 +18,10 @@ extends CanvasLayer
 
 const SAVE_PATH: String = "user://save_data.cfg"
 const SCORE_PER_COIN: int = 10
+const MAX_NIGHTS: int = 9
 
 var current_distance: float = 0.0
+var current_night: int = 1
 var high_score: int = 0
 var coin_count: int = 0
 var is_running: bool = true
@@ -31,14 +37,17 @@ func _process(delta: float) -> void:
 	if not is_running:
 		return
 
-	# Increase distance over time
 	current_distance += meters_per_second * _score_multiplier() * delta
-	var score_int: int = int(current_distance)
-
-	_update_high_score(score_int)
-
+	_check_night_progression()
+	_update_high_score(int(current_distance))
 	_update_labels()
 	_update_powerup_icons(delta)
+
+func _check_night_progression() -> void:
+	var target_night: int = clampi(int(current_distance / meters_per_night) + 1, 1, MAX_NIGHTS)
+	if target_night != current_night:
+		current_night = target_night
+		night_changed.emit(current_night)
 
 func stop_and_save() -> void:
 	if not is_running:
@@ -56,6 +65,7 @@ func collect_coin() -> void:
 
 func add_score_bonus(amount: int) -> void:
 	current_distance += float(amount) * _score_multiplier()
+	_check_night_progression()
 	_update_high_score(int(current_distance))
 	_update_labels()
 
@@ -79,6 +89,8 @@ func set_powerup_status(kind: int, active: bool, duration: float) -> void:
 		icon.hide()
 
 func _update_labels() -> void:
+	if night_label:
+		night_label.text = "GABI %d / %d" % [current_night, MAX_NIGHTS]
 	score_label.text = "%04dm" % int(current_distance)
 	highscore_label.text = "%04dm" % high_score
 	coin_label.text = "PISO: %03d" % coin_count

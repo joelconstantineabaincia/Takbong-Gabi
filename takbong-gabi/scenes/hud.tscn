@@ -28,34 +28,39 @@ horizontal_alignment = 2
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="CoinLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer"]
+[node name="CoinLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=190559594]
 layout_mode = 2
 text = "PISO: 000"
 horizontal_alignment = 2
 
-[node name="PowerupIcons" type="HBoxContainer" parent="HUD/MarginContainer/VBoxContainer"]
+[node name="NightLabel" type="Label" parent="HUD/MarginContainer/VBoxContainer" unique_id=834523410]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "NIGHT 1 / 9"
+
+[node name="PowerupIcons" type="HBoxContainer" parent="HUD/MarginContainer/VBoxContainer" unique_id=1777505532]
 layout_mode = 2
 alignment = 2
 
-[node name="LolaIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons"]
+[node name="LolaIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons" unique_id=1621254668]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.25, 0.78, 1, 1)
 text = "L"
 
-[node name="PutoIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons"]
+[node name="PutoIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons" unique_id=341744498]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.24, 0.88, 1)
 text = "P"
 
-[node name="ParolIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons"]
+[node name="ParolIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons" unique_id=2067550413]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.5, 0.12, 1)
 text = "2x"
 
-[node name="MagnetIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons"]
+[node name="MagnetIcon" type="Label" parent="HUD/MarginContainer/VBoxContainer/PowerupIcons" unique_id=1947400889]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.3, 0.62, 1)
