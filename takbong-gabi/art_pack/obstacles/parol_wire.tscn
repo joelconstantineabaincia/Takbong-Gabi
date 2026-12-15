@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_base"]
+[ext_resource type="Script" path="res://art_pack/obstacle.gd" id="s_obstacle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/parol_wire_anim.png" id="2_art"]
+[ext_resource type="Script" path="res://art_pack/strip.gd" id="s_strip"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(45, 76)
+
+[node name="Parol Wire" instance=ExtResource("1_base")]
+script = ExtResource("s_obstacle")
+lane = 3
+
+[node name="ColorRect" parent="." index="0"]
+visible = false
+offset_left = -22.0
+offset_top = 262.0
+offset_right = 23.0
+offset_bottom = 338.0
+
+[node name="CollisionShape2D" parent="." index="1"]
+position = Vector2(0.5, 300)
+shape = SubResource("RectangleShape2D_hit")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(-25, -60)
+centered = false
+script = ExtResource("s_strip")
+sheet = ExtResource("2_art")
+fps = 6.0

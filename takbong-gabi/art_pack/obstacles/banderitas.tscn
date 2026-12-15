@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ptw4n00qfr8f" path="res://scenes/obstacles/base_obstacle.tscn" id="1_base"]
+[ext_resource type="Script" path="res://art_pack/obstacle.gd" id="s_obstacle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/banderitas.png" id="2_art"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(168, 52)
+
+[node name="Banderitas" instance=ExtResource("1_base")]
+script = ExtResource("s_obstacle")
+lane = 3
+
+[node name="ColorRect" parent="." index="0"]
+visible = false
+offset_left = -84.0
+offset_top = 28.0
+offset_right = 84.0
+offset_bottom = 80.0
+
+[node name="CollisionShape2D" parent="." index="1"]
+position = Vector2(0, 54)
+shape = SubResource("RectangleShape2D_hit")
+disabled = true
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(-144, -32)
+centered = false
+texture = ExtResource("2_art")
+
+[node name="Flags" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-144, -32, -132, -21, -120, -11, -108, 4, -96, 17, -84, 28, -72, 38, -60, 45, -48, 52, -36, 56, -24, 60, -12, 62, 0, 63, 12, 62, 24, 60, 36, 56, 48, 50, 60, 43, 72, 37, 84, 28, 96, 18, 108, 6, 120, -7, 132, -22, 143, -32, 143, -28, 132, -4, 120, 11, 108, 25, 96, 37, 84, 48, 72, 54, 60, 60, 48, 65, 36, 64, 24, 70, 12, 75, 0, 76, -12, 79, -24, 77, -36, 73, -48, 68, -60, 61, -72, 53, -84, 40, -96, 30, -108, 21, -120, 10, -132, -1, -144, -28)

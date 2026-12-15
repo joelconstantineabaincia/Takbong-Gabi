@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Takbong-Gabi"
-run/main_scene="uid://c4ahv0h8jigtv"
+run/main_scene="res://art_pack/game.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

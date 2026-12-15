@@ -1,0 +1,93 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/player_run_art.png" id="run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_fly.png" id="fly"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_fall.png" id="fall"]
+
+[sub_resource type="AtlasTexture" id="run0"]
+atlas = ExtResource("run")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="run1"]
+atlas = ExtResource("run")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="run2"]
+atlas = ExtResource("run")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="run3"]
+atlas = ExtResource("run")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="fly0"]
+atlas = ExtResource("fly")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="fly1"]
+atlas = ExtResource("fly")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="fly2"]
+atlas = ExtResource("fly")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="fly3"]
+atlas = ExtResource("fly")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="fall0"]
+atlas = ExtResource("fall")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="fall1"]
+atlas = ExtResource("fall")
+region = Rect2(48, 0, 48, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("run0")
+}, {
+"duration": 1.0,
+"texture": SubResource("run1")
+}, {
+"duration": 1.0,
+"texture": SubResource("run2")
+}, {
+"duration": 1.0,
+"texture": SubResource("run3")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fly0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fly3")
+}],
+"loop": 1,
+"name": &"fly",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fall0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fall1")
+}],
+"loop": 1,
+"name": &"fall",
+"speed": 15.0
+}]
