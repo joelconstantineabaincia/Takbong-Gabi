@@ -235,22 +235,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="PanelShadow" type="ColorRect" parent="CanvasLayer/MenuUI"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.44
-anchor_right = 0.5
-anchor_bottom = 0.44
-offset_left = -552.0
-offset_top = -212.0
-offset_right = 256.0
-offset_bottom = 228.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0352941, 0.027451, 0.105882, 0.95)
-
 [node name="StartLayout" type="HBoxContainer" parent="CanvasLayer/MenuUI"]
 layout_mode = 1
 anchors_preset = 8
@@ -258,14 +242,19 @@ anchor_left = 0.5
 anchor_top = 0.42
 anchor_right = 0.5
 anchor_bottom = 0.42
-offset_left = -560.0
+offset_left = -530.0
 offset_top = -220.0
-offset_right = 560.0
+offset_right = 530.0
 offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
 alignment = 1
+
+[node name="LeaderboardPanel" type="PanelContainer" parent="CanvasLayer/MenuUI/StartLayout"]
+custom_minimum_size = Vector2(240, 440)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
 
 [node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/MenuUI/StartLayout"]
 custom_minimum_size = Vector2(800, 440)
@@ -347,11 +336,6 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_SecondaryButton")
 theme_override_styles/hover = SubResource("StyleBoxFlat_SecondaryHover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_SecondaryPressed")
 text = "HOW TO PLAY"
-
-[node name="LeaderboardPanel" type="PanelContainer" parent="CanvasLayer/MenuUI/StartLayout"]
-custom_minimum_size = Vector2(300, 440)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
 
 [node name="LeaderboardLayout" type="VBoxContainer" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel"]
 layout_mode = 2

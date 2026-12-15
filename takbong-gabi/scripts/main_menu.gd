@@ -75,7 +75,7 @@ func _ready() -> void:
 	best_distance_label.pivot_offset = best_distance_label.size * 0.5
 	var button_rect: Rect2 = start_button.get_global_rect()
 	var pointer_target := Vector2(button_rect.end.x - 70.0, button_rect.position.y + 10.0)
-	var pointer_start := pointer_target + Vector2(120.0, 95.0)
+	var pointer_start := pointer_target + Vector2(50.0, 95.0)
 	start_pointer.position = pointer_start
 	_animate_best_distance()
 	_animate_start_pointer(pointer_start, pointer_target)
