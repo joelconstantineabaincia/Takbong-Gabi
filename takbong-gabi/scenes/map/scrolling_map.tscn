@@ -73,7 +73,7 @@ middle_obstacles = Array[PackedScene]([ExtResource("7_5bwfu"), ExtResource("8_hk
 top_obstacles = Array[PackedScene]([ExtResource("9_vcjm3"), ExtResource("10_4wnd0")])
 
 [node name="Timer" type="Timer" parent="ObstacleSpawner" unique_id=1892710478]
-wait_time = 1.7999999999999998
+wait_time = 1.6499999999999999
 autostart = true
 
 [node name="BottomSpawn" type="Marker2D" parent="ObstacleSpawner" unique_id=314070576]

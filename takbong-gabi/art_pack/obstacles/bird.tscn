@@ -7,8 +7,9 @@
 
 [node name="Bird" instance=ExtResource("1_orig")]
 script = ExtResource("s_obstacle")
-rush_eligible = false
+rush_eligible = true
 lane = 2
+can_wave = true
 
 [node name="ColorRect" parent="." index="0"]
 visible = false
