@@ -9,75 +9,167 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/background/anim/post_anim.png" id="7_post"]
 [ext_resource type="Script" path="res://art_pack/scenery_fx.gd" id="8_fx"]
 [ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="9_pixel_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/guide_item.tscn" id="10_guide_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pickups/lola_blessing_anim.png" id="11_lola"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pickups/puto_bumbong_anim.png" id="12_puto"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pickups/parol_pickup_anim.png" id="13_parol"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pickups/bibingka_anim.png" id="14_bibingka"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/modern_jeep.png" id="15_modern_jeep"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/jeepney.png" id="16_jeepney"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/people.png" id="17_people"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal.png" id="18_askal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/umbrella.png" id="19_umbrella"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/hanging_clothes.png" id="20_hanging_clothes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/bird.png" id="21_bird"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/traffic_light.png" id="22_traffic_light"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Lola"]
+atlas = ExtResource("11_lola")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Puto"]
+atlas = ExtResource("12_puto")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Parol"]
+atlas = ExtResource("13_parol")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Bibingka"]
+atlas = ExtResource("14_bibingka")
+region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="LabelSettings" id="LabelSettings_Title"]
 font = ExtResource("9_pixel_font")
 font_size = 58
-font_color = Color(1, 0.94902, 0.760784, 1)
+font_color = Color(0.960784, 0.941176, 0.847059, 1)
 outline_size = 10
-outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
+outline_color = Color(0.0784314, 0.0627451, 0.14902, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_Best"]
 font = ExtResource("9_pixel_font")
 font_size = 22
-font_color = Color(0.94902, 0.819608, 0.482353, 1)
+font_color = Color(0.909804, 0.623529, 0.145098, 1)
 outline_size = 5
-outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
+outline_color = Color(0.0784314, 0.0627451, 0.14902, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_Distance"]
 font = ExtResource("9_pixel_font")
 font_size = 42
-font_color = Color(1, 1, 1, 1)
+font_color = Color(0.960784, 0.941176, 0.847059, 1)
 outline_size = 7
-outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
+outline_color = Color(0.0784314, 0.0627451, 0.14902, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Panel"]
-bg_color = Color(0.0705882, 0.0470588, 0.176471, 0.88)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.94902, 0.678431, 0.27451, 1)
-content_margin_left = 24.0
-content_margin_top = 22.0
-content_margin_right = 24.0
-content_margin_bottom = 22.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Button"]
-bg_color = Color(0.788235, 0.239216, 0.203922, 1)
+bg_color = Color(0.0784314, 0.0627451, 0.14902, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(1, 0.819608, 0.415686, 1)
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Button"]
+bg_color = Color(0.729412, 0.231373, 0.164706, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
 content_margin_left = 26.0
 content_margin_top = 10.0
 content_margin_right = 26.0
 content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ButtonHover"]
-bg_color = Color(0.909804, 0.352941, 0.239216, 1)
+bg_color = Color(0.831373, 0.290196, 0.219608, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(1, 0.901961, 0.588235, 1)
+border_color = Color(1, 0.827451, 0.427451, 1)
 content_margin_left = 26.0
 content_margin_top = 10.0
 content_margin_right = 26.0
 content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ButtonPressed"]
-bg_color = Color(0.65098, 0.176471, 0.168627, 1)
+bg_color = Color(0.560784, 0.168627, 0.12549, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.94902, 0.678431, 0.27451, 1)
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
 content_margin_left = 26.0
 content_margin_top = 10.0
 content_margin_right = 26.0
 content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_SecondaryButton"]
+bg_color = Color(0.0784314, 0.0627451, 0.14902, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 26.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_SecondaryHover"]
+bg_color = Color(0.129412, 0.105882, 0.219608, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 26.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_SecondaryPressed"]
+bg_color = Color(0.168627, 0.137255, 0.27451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 26.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_PlayerName"]
+bg_color = Color(0.0784314, 0.0627451, 0.14902, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_PlayerNameFocus"]
+bg_color = Color(0.0784314, 0.0627451, 0.14902, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_GuideTabs"]
+resource_local_to_scene = true
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -86,6 +178,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_menu")
 
 [node name="Background" type="Node2D" parent="."]
@@ -140,6 +233,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="PanelShadow" type="ColorRect" parent="CanvasLayer/MenuUI"]
 layout_mode = 1
@@ -148,36 +242,42 @@ anchor_left = 0.5
 anchor_top = 0.44
 anchor_right = 0.5
 anchor_bottom = 0.44
-offset_left = -392.0
-offset_top = -182.0
-offset_right = 408.0
-offset_bottom = 198.0
+offset_left = -552.0
+offset_top = -212.0
+offset_right = 256.0
+offset_bottom = 228.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0352941, 0.027451, 0.105882, 0.95)
 
-[node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/MenuUI"]
+[node name="StartLayout" type="HBoxContainer" parent="CanvasLayer/MenuUI"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
-anchor_top = 0.44
+anchor_top = 0.42
 anchor_right = 0.5
-anchor_bottom = 0.44
-offset_left = -400.0
-offset_top = -190.0
-offset_right = 400.0
-offset_bottom = 190.0
+anchor_bottom = 0.42
+offset_left = -560.0
+offset_top = -220.0
+offset_right = 560.0
+offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
-
-[node name="MenuLayout" type="VBoxContainer" parent="CanvasLayer/MenuUI/MenuPanel"]
-layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 20
 alignment = 1
 
-[node name="Title" type="Label" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+[node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/MenuUI/StartLayout"]
+custom_minimum_size = Vector2(800, 440)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
+
+[node name="MenuLayout" type="VBoxContainer" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_Title")
@@ -185,14 +285,14 @@ text = "TAKBONG GABI"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BestDistanceTitle" type="Label" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+[node name="BestDistanceTitle" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
 layout_mode = 2
 label_settings = SubResource("LabelSettings_Best")
 text = "BEST DISTANCE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BestDistance" type="Label" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+[node name="BestDistance" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_Distance")
@@ -200,18 +300,115 @@ text = "0000m"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StartButton" type="Button" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+[node name="PlayerNameLabel" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 14
+text = "PLAYER NAME"
+horizontal_alignment = 1
+
+[node name="PlayerNameInput" type="LineEdit" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_placeholder_color = Color(0.690196, 0.658824, 0.572549, 1)
+theme_override_colors/caret_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_PlayerName")
+theme_override_styles/focus = SubResource("StyleBoxFlat_PlayerNameFocus")
+alignment = 1
+max_length = 12
+placeholder_text = "ENTER NAME"
+
+[node name="StartButton" type="Button" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
 custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("9_pixel_font")
-theme_override_colors/font_color = Color(1, 0.94902, 0.760784, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 0.85098, 1)
-theme_override_colors/font_pressed_color = Color(0.94902, 0.819608, 0.482353, 1)
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94902, 0.760784, 1)
+theme_override_colors/font_pressed_color = Color(0.909804, 0.623529, 0.145098, 1)
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_Button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_ButtonHover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_ButtonPressed")
 text = "START"
+
+[node name="HowToPlayButton" type="Button" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_hover_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_pressed_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_SecondaryButton")
+theme_override_styles/hover = SubResource("StyleBoxFlat_SecondaryHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_SecondaryPressed")
+text = "HOW TO PLAY"
+
+[node name="LeaderboardPanel" type="PanelContainer" parent="CanvasLayer/MenuUI/StartLayout"]
+custom_minimum_size = Vector2(300, 440)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
+
+[node name="LeaderboardLayout" type="VBoxContainer" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LeaderboardTitle" type="Label" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 18
+text = "LEADERBOARD"
+horizontal_alignment = 1
+
+[node name="LeaderboardRows" type="VBoxContainer" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LeaderboardRow1" type="Label" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout/LeaderboardRows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 10
+text = "#1  ---  0m"
+
+[node name="LeaderboardRow2" type="Label" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout/LeaderboardRows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 10
+text = "#2  ---  0m"
+
+[node name="LeaderboardRow3" type="Label" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout/LeaderboardRows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 10
+text = "#3  ---  0m"
+
+[node name="LeaderboardRow4" type="Label" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout/LeaderboardRows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 10
+text = "#4  ---  0m"
+
+[node name="LeaderboardRow5" type="Label" parent="CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout/LeaderboardRows"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 10
+text = "#5  ---  0m"
 
 [node name="StartPointer" type="Node2D" parent="CanvasLayer/MenuUI"]
 z_index = 20
@@ -231,4 +428,272 @@ position = Vector2(1, 1)
 polygon = PackedVector2Array(0, 0, 0, 18, 5, 14, 12, 27, 16, 25, 9, 12, 21, 12)
 color = Color(1, 0.94902, 0.760784, 1)
 
-[connection signal="pressed" from="CanvasLayer/MenuUI/MenuPanel/MenuLayout/StartButton" to="." method="_on_start_pressed"]
+[node name="GuideOverlay" type="Control" parent="CanvasLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GuideBackdrop" type="ColorRect" parent="CanvasLayer/GuideOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.027451, 0.019608, 0.0705882, 0.86)
+
+[node name="GuidePanel" type="PanelContainer" parent="CanvasLayer/GuideOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -285.0
+offset_right = 430.0
+offset_bottom = 285.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
+
+[node name="GuideLayout" type="VBoxContainer" parent="CanvasLayer/GuideOverlay/GuidePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GuideHeader" type="HBoxContainer" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GuideTitle" type="Label" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 26
+text = "QUICK GUIDE"
+vertical_alignment = 1
+
+[node name="GuideCloseButton" type="Button" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideHeader"]
+custom_minimum_size = Vector2(58, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94902, 0.760784, 1)
+theme_override_colors/font_pressed_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_Button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ButtonPressed")
+text = "X"
+
+[node name="GuideTabs" type="HBoxContainer" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ControlsTab" type="Button" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94902, 0.760784, 1)
+theme_override_colors/font_pressed_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_Button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ButtonPressed")
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_GuideTabs")
+text = "CONTROLS"
+
+[node name="PowerupsTab" type="Button" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94902, 0.760784, 1)
+theme_override_colors/font_pressed_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_Button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ButtonPressed")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_GuideTabs")
+text = "POWERUPS"
+
+[node name="ObstaclesTab" type="Button" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94902, 0.760784, 1)
+theme_override_colors/font_pressed_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_Button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ButtonPressed")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_GuideTabs")
+text = "OBSTACLES"
+
+[node name="GuideScroll" type="ScrollContainer" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+follow_focus = true
+
+[node name="GuideContent" type="VBoxContainer" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="ControlsPage" type="VBoxContainer" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="PowerupsPage" type="VBoxContainer" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="LolaBlessingRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="PutoBumbongRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="ParolRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="BibingkaMagnetRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="ObstaclesPage" type="VBoxContainer" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="ObstacleSystemTitle" type="Label" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+
+[node name="BottomLayerTitle" type="Label" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+
+[node name="ModernPUJsRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="TraditionalJeepneysRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="PedestriansRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="AskalsRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="MiddleLayerTitle" type="Label" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+
+[node name="VendorUmbrellasRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="HangingClotheslinesRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="TopLayerTitle" type="Label" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+
+[node name="BirdsRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="TrafficLightsRow" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage" instance=ExtResource("10_guide_item")]
+layout_mode = 2
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/LolaBlessingRow/IconSlot" index="0"]
+texture = SubResource("AtlasTexture_Lola")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/PutoBumbongRow/IconSlot" index="0"]
+texture = SubResource("AtlasTexture_Puto")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/ParolRow/IconSlot" index="0"]
+texture = SubResource("AtlasTexture_Parol")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/BibingkaMagnetRow/IconSlot" index="0"]
+texture = SubResource("AtlasTexture_Bibingka")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/ModernPUJsRow/IconSlot" index="0"]
+texture = ExtResource("15_modern_jeep")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/TraditionalJeepneysRow/IconSlot" index="0"]
+texture = ExtResource("16_jeepney")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/PedestriansRow/IconSlot" index="0"]
+texture = ExtResource("17_people")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/AskalsRow/IconSlot" index="0"]
+texture = ExtResource("18_askal")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/VendorUmbrellasRow/IconSlot" index="0"]
+texture = ExtResource("19_umbrella")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/HangingClotheslinesRow/IconSlot" index="0"]
+texture = ExtResource("20_hanging_clothes")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/BirdsRow/IconSlot" index="0"]
+texture = ExtResource("21_bird")
+
+[node name="TextureRect" parent="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/TrafficLightsRow/IconSlot" index="0"]
+texture = ExtResource("22_traffic_light")
+
+[connection signal="text_changed" from="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/PlayerNameInput" to="." method="_on_player_name_changed"]
+[connection signal="text_submitted" from="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/PlayerNameInput" to="." method="_on_player_name_text_submitted"]
+[connection signal="pressed" from="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/StartButton" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
+[connection signal="pressed" from="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideHeader/GuideCloseButton" to="." method="_on_guide_close_pressed"]
+[connection signal="pressed" from="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs/ControlsTab" to="." method="_on_controls_tab_pressed"]
+[connection signal="pressed" from="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs/PowerupsTab" to="." method="_on_powerups_tab_pressed"]
+[connection signal="pressed" from="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs/ObstaclesTab" to="." method="_on_obstacles_tab_pressed"]
+
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/LolaBlessingRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/PutoBumbongRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/ParolRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage/BibingkaMagnetRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/ModernPUJsRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/TraditionalJeepneysRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/PedestriansRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/AskalsRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/VendorUmbrellasRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/HangingClotheslinesRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/BirdsRow"]
+[editable path="CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage/TrafficLightsRow"]

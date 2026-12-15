@@ -6,6 +6,8 @@ signal night_changed(new_night: int)
 
 @export var meters_per_second: float = 15.0
 @export var meters_per_night: float = 1000.0 # Advance 1 Night every 1000m (Night 9 at 9000m)
+const LEADERBOARD_STORE = preload("res://scripts/leaderboard_store.gd")
+const DEFAULT_PLAYER_NAME: String = "PLAYER"
 
 @onready var score_label: Label = $MarginContainer/VBoxContainer/ScoreLabel
 @onready var highscore_label: Label = $MarginContainer/VBoxContainer/HighscoreLabel
@@ -17,7 +19,6 @@ signal night_changed(new_night: int)
 @onready var parol_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/ParolIcon
 @onready var magnet_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/MagnetIcon
 
-const SAVE_PATH: String = "user://save_data.cfg"
 const SCORE_PER_COIN: int = 10
 const MAX_NIGHTS: int = 9
 const NIGHT_TRANSITION_CYCLES: int = 2
@@ -28,15 +29,20 @@ const NIGHT_TRANSITION_GAP_DURATION: float = 0.15
 var current_distance: float = 0.0
 var current_night: int = 1
 var high_score: int = 0
+var player_name: String = "PLAYER"
 var coin_count: int = 0
 var is_running: bool = true
+var _run_result: Dictionary = {}
 var _dash_active: bool = false
 var _parol_active: bool = false
 var _powerup_time_left: Dictionary = {}
 var _night_transition_tween: Tween
 
 func _ready() -> void:
-	_load_highscore()
+	player_name = LEADERBOARD_STORE.get_last_player_name()
+	if player_name.is_empty():
+		player_name = DEFAULT_PLAYER_NAME
+	high_score = LEADERBOARD_STORE.get_personal_best(player_name)
 	_update_labels()
 	_setup_night_transition()
 	_show_night_transition(current_night)
@@ -47,7 +53,6 @@ func _process(delta: float) -> void:
 
 	current_distance += meters_per_second * _score_multiplier() * delta
 	_check_night_progression()
-	_update_high_score(int(current_distance))
 	_update_labels()
 	_update_powerup_icons(delta)
 
@@ -58,27 +63,26 @@ func _check_night_progression() -> void:
 		_show_night_transition(current_night)
 		night_changed.emit(current_night)
 
-func stop_and_save() -> void:
+func stop_and_save() -> Dictionary:
 	if not is_running:
-		return
+		return _run_result
 
 	is_running = false
 	_check_night_progression()
-	_update_high_score(int(current_distance))
+	_run_result = LEADERBOARD_STORE.record_run(player_name, int(current_distance))
+	high_score = int(_run_result["best_score"])
 	_update_labels()
-	_save_highscore()
+	return _run_result
 
 func collect_coin() -> void:
 	coin_count += 1
 	current_distance += float(SCORE_PER_COIN)
 	_check_night_progression()
-	_update_high_score(int(current_distance))
 	_update_labels()
 
 func add_score_bonus(amount: int) -> void:
 	current_distance += float(amount) * _score_multiplier()
 	_check_night_progression()
-	_update_high_score(int(current_distance))
 	_update_labels()
 
 func set_powerup_status(kind: int, active: bool, duration: float) -> void:
@@ -146,10 +150,6 @@ func _score_multiplier() -> float:
 		multiplier *= 2.0
 	return multiplier
 
-func _update_high_score(score_int: int) -> void:
-	if score_int > high_score:
-		high_score = score_int
-
 func _update_powerup_icons(delta: float) -> void:
 	for kind_value in _powerup_time_left.keys():
 		var kind: int = int(kind_value)
@@ -187,13 +187,3 @@ func _update_powerup_icon(kind: int, remaining: float) -> void:
 		_:
 			return
 	icon.text = "%s %d" % [prefix, int(ceil(remaining))]
-
-func _save_highscore() -> void:
-	var config := ConfigFile.new()
-	config.set_value("stats", "high_score", high_score)
-	config.save(SAVE_PATH)
-
-func _load_highscore() -> void:
-	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) == OK:
-		high_score = config.get_value("stats", "high_score", 0)

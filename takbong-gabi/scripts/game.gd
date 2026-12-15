@@ -1,8 +1,12 @@
 extends Node2D
 
 @onready var game_over_ui: Control = $CanvasLayer/GameOverUI
-@onready var reason_label: Label = $CanvasLayer/GameOverUI/VBoxContainer/ReasonLabel
-@onready var restart_button: Button = $CanvasLayer/GameOverUI/VBoxContainer/RestartButton
+@onready var distance_label: Label = $CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/DistanceLabel
+@onready var personal_best_label: Label = $CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/PersonalBestLabel
+@onready var new_best_label: Label = $CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/NewBestLabel
+@onready var reason_label: Label = $CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/ReasonLabel
+@onready var restart_button: Button = $CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions/RestartButton
+@onready var start_screen_button: Button = $CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions/StartScreenButton
 @onready var hud: GameHUD = $Hud/HUD
 @onready var player: GamePlayer = $Player
 @onready var scrolling_map: Node2D = $ScrollingMap
@@ -22,7 +26,6 @@ const SHAKE_INTENSITIES: Dictionary = {
 }
 
 var is_game_over: bool = false
-var can_restart: bool = false
 
 var _base_scroll_speed: float = 250.0
 var _base_meters_per_sec: float = 15.0
@@ -41,6 +44,7 @@ func _ready() -> void:
 
 	game_over_ui.hide()
 	restart_button.pressed.connect(_on_restart_pressed)
+	start_screen_button.pressed.connect(_on_start_screen_pressed)
 	player.coin_collected.connect(hud.collect_coin)
 	player.powerup_status_changed.connect(hud.set_powerup_status)
 	player.powerup_status_changed.connect(_on_powerup_status_changed)
@@ -98,23 +102,23 @@ func trigger_game_over(obstacle_name: String) -> void:
 
 	is_game_over = true
 	camera.offset = Vector2.ZERO
-	hud.stop_and_save()
-	can_restart = false
+	var run_result: Dictionary = hud.stop_and_save()
+	distance_label.text = "DISTANCE: %dm" % int(hud.current_distance)
+	personal_best_label.text = "YOUR BEST: %dm" % int(run_result["best_score"])
+	new_best_label.visible = bool(run_result["is_new_best"])
 	reason_label.text = "Nasagasaan ng: " + _clean_obstacle_name(obstacle_name)
 	game_over_ui.show()
 	get_tree().paused = true
 
-	await get_tree().create_timer(0.3, true, false, true).timeout
-	can_restart = true
-	restart_button.grab_focus()
-
-func _unhandled_input(event: InputEvent) -> void:
-	if is_game_over and can_restart and event.is_action_pressed("ui_accept"):
-		_on_restart_pressed()
-
 func _on_restart_pressed() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+func _on_start_screen_pressed() -> void:
+	get_tree().paused = false
+	var error := get_tree().change_scene_to_file("res://main_menu.tscn")
+	if error != OK:
+		push_error("Could not load start screen: %s" % error_string(error))
 
 func _clean_obstacle_name(raw_name: String) -> String:
 	return raw_name.rstrip("0123456789")

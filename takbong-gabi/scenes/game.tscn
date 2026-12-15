@@ -4,6 +4,55 @@
 [ext_resource type="PackedScene" uid="uid://d08juuo5bs1wx" path="res://scenes/player.tscn" id="1_uwrxv"]
 [ext_resource type="PackedScene" uid="uid://dil7ddjldnssv" path="res://scenes/map/scrolling_map.tscn" id="2_yqjtg"]
 [ext_resource type="PackedScene" uid="uid://bewxsd6vclehx" path="res://scenes/hud.tscn" id="4_lbhrr"]
+[ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="5_pixel_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverPanel"]
+bg_color = Color(0.0784314, 0.0627451, 0.14902, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverButton"]
+bg_color = Color(0.729412, 0.231373, 0.164706, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverButtonHover"]
+bg_color = Color(0.827451, 0.313725, 0.211765, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.960784, 0.941176, 0.847059, 1)
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverButtonPressed"]
+bg_color = Color(0.584314, 0.176471, 0.137255, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
 
 [node name="Game" type="Node2D" unique_id=1846685526 groups=["game_manager"]]
 script = ExtResource("1_lnu2h")
@@ -37,35 +86,95 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0, 0, 0, 0.69803923)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/GameOverUI" unique_id=1215788046]
+[node name="ModalPanel" type="PanelContainer" parent="CanvasLayer/GameOverUI"]
+custom_minimum_size = Vector2(560, 420)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -280.0
+offset_top = -210.0
+offset_right = 280.0
+offset_bottom = 210.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_override_styles/panel = SubResource("StyleBoxFlat_GameOverPanel")
 
-[node name="TitleLabel" type="Label" parent="CanvasLayer/GameOverUI/VBoxContainer" unique_id=982185299]
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/GameOverUI/ModalPanel" unique_id=1215788046]
+layout_mode = 1
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer" unique_id=982185299]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "LATE SA MISA!"
+theme_override_fonts/font = ExtResource("5_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 30
+text = "GAME OVER"
 horizontal_alignment = 1
 
-[node name="ReasonLabel" type="Label" parent="CanvasLayer/GameOverUI/VBoxContainer" unique_id=1388757649]
+[node name="DistanceLabel" type="Label" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Hit by: Obstacle"
+theme_override_fonts/font = ExtResource("5_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 14
+text = "DISTANCE: 0m"
+horizontal_alignment = 1
 
-[node name="RestartButton" type="Button" parent="CanvasLayer/GameOverUI/VBoxContainer" unique_id=1266623410]
+[node name="PersonalBestLabel" type="Label" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Takbo Ulit (Space)"
+theme_override_fonts/font = ExtResource("5_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 14
+text = "YOUR BEST: 0m"
+horizontal_alignment = 1
+
+[node name="NewBestLabel" type="Label" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 16
+text = "NEW BEST!"
+horizontal_alignment = 1
+
+[node name="ReasonLabel" type="Label" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer" unique_id=1388757649]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 10
+text = "Nasagasaan ng: Obstacle"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="RestartButton" type="Button" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions" unique_id=1266623410]
+custom_minimum_size = Vector2(210, 54)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_GameOverButton")
+theme_override_styles/hover = SubResource("StyleBoxFlat_GameOverButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_GameOverButtonPressed")
+text = "RESTART"
+
+[node name="StartScreenButton" type="Button" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions"]
+custom_minimum_size = Vector2(250, 54)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_GameOverButton")
+theme_override_styles/hover = SubResource("StyleBoxFlat_GameOverButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_GameOverButtonPressed")
+text = "START SCREEN"
