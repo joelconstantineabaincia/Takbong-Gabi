@@ -11,6 +11,7 @@ signal night_changed(new_night: int)
 @onready var highscore_label: Label = $MarginContainer/VBoxContainer/HighscoreLabel
 @onready var coin_label: Label = $MarginContainer/VBoxContainer/CoinLabel
 @onready var night_label: Label = get_node_or_null("MarginContainer/VBoxContainer/NightLabel")
+@onready var night_transition_label: Label = $NightTransitionLabel
 @onready var lola_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/LolaIcon
 @onready var puto_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/PutoIcon
 @onready var parol_icon: Label = $MarginContainer/VBoxContainer/PowerupIcons/ParolIcon
@@ -19,6 +20,10 @@ signal night_changed(new_night: int)
 const SAVE_PATH: String = "user://save_data.cfg"
 const SCORE_PER_COIN: int = 10
 const MAX_NIGHTS: int = 9
+const NIGHT_TRANSITION_CYCLES: int = 2
+const NIGHT_TRANSITION_FADE_DURATION: float = 0.25
+const NIGHT_TRANSITION_HOLD_DURATION: float = 0.25
+const NIGHT_TRANSITION_GAP_DURATION: float = 0.15
 
 var current_distance: float = 0.0
 var current_night: int = 1
@@ -28,10 +33,13 @@ var is_running: bool = true
 var _dash_active: bool = false
 var _parol_active: bool = false
 var _powerup_time_left: Dictionary = {}
+var _night_transition_tween: Tween
 
 func _ready() -> void:
 	_load_highscore()
 	_update_labels()
+	_setup_night_transition()
+	_show_night_transition(current_night)
 
 func _process(delta: float) -> void:
 	if not is_running:
@@ -47,6 +55,7 @@ func _check_night_progression() -> void:
 	var target_night: int = clampi(int(current_distance / meters_per_night) + 1, 1, MAX_NIGHTS)
 	if target_night != current_night:
 		current_night = target_night
+		_show_night_transition(current_night)
 		night_changed.emit(current_night)
 
 func stop_and_save() -> void:
@@ -97,6 +106,37 @@ func _update_labels() -> void:
 	score_label.text = "%04dm" % int(current_distance)
 	highscore_label.text = "%04dm" % high_score
 	coin_label.text = "PISO: %03d" % coin_count
+
+func _setup_night_transition() -> void:
+	var label_settings := LabelSettings.new()
+	label_settings.font_size = 76
+	label_settings.font_color = Color("#fff4d6")
+	label_settings.outline_size = 8
+	label_settings.outline_color = Color("#261344")
+	night_transition_label.label_settings = label_settings
+
+func _show_night_transition(night: int) -> void:
+	if _night_transition_tween and _night_transition_tween.is_running():
+		_night_transition_tween.kill()
+
+	night_transition_label.text = "GABI %d" % night
+	night_transition_label.modulate.a = 0.0
+	night_transition_label.show()
+
+	_night_transition_tween = create_tween()
+	_night_transition_tween.set_loops(NIGHT_TRANSITION_CYCLES)
+	_night_transition_tween.tween_property(
+		night_transition_label, "modulate:a", 1.0, NIGHT_TRANSITION_FADE_DURATION
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_night_transition_tween.tween_interval(NIGHT_TRANSITION_HOLD_DURATION)
+	_night_transition_tween.tween_property(
+		night_transition_label, "modulate:a", 0.0, NIGHT_TRANSITION_FADE_DURATION
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_night_transition_tween.tween_interval(NIGHT_TRANSITION_GAP_DURATION)
+	_night_transition_tween.finished.connect(_hide_night_transition)
+
+func _hide_night_transition() -> void:
+	night_transition_label.hide()
 
 func _score_multiplier() -> float:
 	var multiplier: float = 1.0
