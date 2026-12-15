@@ -6,6 +6,7 @@ const SHIELD_SHEET: Texture2D = preload("res://assets/sprites/pickups/shield_bub
 const TRAIL_SHEET: Texture2D = preload("res://assets/sprites/pickups/puto_trail_anim.png")
 
 var _shield: Strip
+var _crashed: bool = false
 
 func _ready() -> void:
 	_shield = Strip.new()
@@ -34,7 +35,29 @@ func _spawn_dash_trail() -> void:
 	tween.parallel().tween_property(trail, "modulate:a", 0.0, 0.35)
 	tween.tween_callback(trail.queue_free)
 
+# Called by game.gd on a fatal hit: play the crash once, no more steering.
+func start_crash() -> void:
+	_crashed = true
+	_shield.visible = false
+	anim.rotation_degrees = 0.0
+	anim.play(&"crash")
+
+# Dizzy loop until the game-over screen.
+func start_ko() -> void:
+	anim.process_mode = Node.PROCESS_MODE_ALWAYS  # keeps playing when the game-over screen pauses the tree
+	anim.play(&"ko")
+
+func collect_pickup(kind: int) -> void:
+	if _crashed:
+		return
+	super(kind)
+
 func _physics_process(delta: float) -> void:
+	if _crashed:
+		# stay at the same x, just fall to the ground
+		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+		move_and_slide()
+		return
 	super(delta)
 	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
 		return
