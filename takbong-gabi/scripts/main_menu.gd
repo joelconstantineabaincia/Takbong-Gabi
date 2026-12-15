@@ -50,7 +50,7 @@ const OBSTACLE_LAYERS := [
 	},
 ]
 
-@onready var best_distance_label: Label = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/BestDistance
+@onready var best_distance_label: Label = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/DistanceStat/BestDistance
 @onready var start_button: Button = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/StartButton
 @onready var start_pointer: Node2D = $CanvasLayer/MenuUI/StartPointer
 @onready var how_to_play_button: Button = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/HowToPlayButton
@@ -72,12 +72,10 @@ func _ready() -> void:
 	_build_guide_pages()
 
 	await get_tree().process_frame
-	best_distance_label.pivot_offset = best_distance_label.size * 0.5
 	var button_rect: Rect2 = start_button.get_global_rect()
 	var pointer_target := Vector2(button_rect.end.x - 70.0, button_rect.position.y + 10.0)
 	var pointer_start := pointer_target + Vector2(50.0, 95.0)
 	start_pointer.position = pointer_start
-	_animate_best_distance()
 	_animate_start_pointer(pointer_start, pointer_target)
 
 
@@ -270,14 +268,6 @@ func _add_guide_separator(page: VBoxContainer) -> void:
 	separator.color = Color(0.909804, 0.623529, 0.145098, 0.35)
 	separator.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(separator)
-
-
-func _animate_best_distance() -> void:
-	var pulse := create_tween().set_loops()
-	pulse.tween_property(best_distance_label, "scale", Vector2(1.035, 1.035), 0.8) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pulse.tween_property(best_distance_label, "scale", Vector2.ONE, 0.8) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _animate_start_pointer(pointer_start: Vector2, pointer_target: Vector2) -> void:

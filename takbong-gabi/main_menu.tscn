@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/obstacles/hanging_clothes.png" id="20_hanging_clothes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/obstacles/bird.png" id="21_bird"]
 [ext_resource type="Texture2D" path="res://assets/sprites/obstacles/traffic_light.png" id="22_traffic_light"]
+[ext_resource type="Script" path="res://scripts/wave_text_label.gd" id="23_wave_text"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_Lola"]
 atlas = ExtResource("11_lola")
@@ -274,17 +275,24 @@ text = "TAKBONG GABI"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BestDistanceTitle" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
+[node name="DistanceStat" type="VBoxContainer" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
+layout_mode = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="BestDistanceTitle" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/DistanceStat"]
 layout_mode = 2
 label_settings = SubResource("LabelSettings_Best")
 text = "BEST DISTANCE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BestDistance" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout"]
-custom_minimum_size = Vector2(0, 52)
+[node name="BestDistance" type="Label" parent="CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/DistanceStat"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_Distance")
+script = ExtResource("23_wave_text")
+wave_vertical_offset = -18.0
 text = "0000m"
 horizontal_alignment = 1
 vertical_alignment = 1

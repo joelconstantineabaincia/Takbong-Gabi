@@ -5,6 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://dil7ddjldnssv" path="res://scenes/map/scrolling_map.tscn" id="2_yqjtg"]
 [ext_resource type="PackedScene" uid="uid://bewxsd6vclehx" path="res://scenes/hud.tscn" id="4_lbhrr"]
 [ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="5_pixel_font"]
+[ext_resource type="Script" path="res://scripts/wave_text_label.gd" id="6_wave_text"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_GameOverTitle"]
+font = ExtResource("5_pixel_font")
+font_size = 48
+font_color = Color(0.960784, 0.941176, 0.847059, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverPanel"]
 bg_color = Color(0.0784314, 0.0627451, 0.14902, 1)
@@ -148,9 +154,8 @@ alignment = 1
 
 [node name="TitleLabel" type="Label" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer" unique_id=982185299]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("5_pixel_font")
-theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
-theme_override_font_sizes/font_size = 48
+label_settings = SubResource("LabelSettings_GameOverTitle")
+script = ExtResource("6_wave_text")
 text = "GAME OVER"
 horizontal_alignment = 1
 
