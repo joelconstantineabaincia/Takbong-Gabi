@@ -54,13 +54,16 @@ func stop_and_save() -> void:
 		return
 
 	is_running = false
-	current_distance += float(coin_count * SCORE_PER_COIN)
+	_check_night_progression()
 	_update_high_score(int(current_distance))
 	_update_labels()
 	_save_highscore()
 
 func collect_coin() -> void:
 	coin_count += 1
+	current_distance += float(SCORE_PER_COIN)
+	_check_night_progression()
+	_update_high_score(int(current_distance))
 	_update_labels()
 
 func add_score_bonus(amount: int) -> void:
