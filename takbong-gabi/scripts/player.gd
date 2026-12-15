@@ -23,10 +23,16 @@ const PUTO_DASH_DURATION: float = 4.0
 const PAROL_DURATION: float = 5.0
 const MAGNET_DURATION: float = 10.0
 const DASH_SCORE_BONUS: int = 50
+const POST_DASH_INVINCIBILITY_DURATION: float = 1.5
+const INVINCIBILITY_BLINK_INTERVAL: float = 0.07
 
 var _powerup_timers: Dictionary = {}
 var _trail_timer: float = 0.0
 var _dash_y: float = 0.0
+var _was_thrusting: bool = false
+var _post_dash_invincibility_remaining: float = 0.0
+var _invincibility_blink_elapsed: float = 0.0
+var _invincibility_visible: bool = true
 
 func _process(delta: float) -> void:
 	for kind_value in _powerup_timers.keys():
@@ -35,8 +41,12 @@ func _process(delta: float) -> void:
 		if remaining == 0.0:
 			_powerup_timers.erase(kind)
 			powerup_status_changed.emit(kind, false, 0.0)
+			if kind == Pickup.Kind.PUTO_BUMBONG:
+				_start_post_dash_invincibility()
 		else:
 			_powerup_timers[kind] = remaining
+
+	_update_post_dash_invincibility(delta)
 
 	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
 		_trail_timer -= delta
@@ -68,6 +78,10 @@ func handle_obstacle_collision(obstacle: BaseObstacle) -> void:
 		powerup_status_changed.emit(Pickup.Kind.LOLA_BLESSING, false, 0.0)
 		return
 
+	if _post_dash_invincibility_remaining > 0.0:
+		obstacle.queue_free()
+		return
+
 	get_tree().call_group("game_manager", "trigger_game_over", obstacle.name)
 
 func is_magnet_active() -> bool:
@@ -85,10 +99,13 @@ func _physics_process(delta: float) -> void:
 
 	# 2. Apply vertical forces
 	if is_thrusting:
+		if not _was_thrusting:
+			velocity.y = minf(velocity.y, 0.0)
 		# Subtract gravity so thrust feels immediately responsive even when falling fast
 		velocity.y -= (thrust_force - gravity) * delta
 	else:
 		velocity.y += gravity * delta
+	_was_thrusting = is_thrusting
 
 	# 3. Clamp speeds so the player never moves uncontrollably fast
 	velocity.y = clamp(velocity.y, max_rise_speed, max_fall_speed)
@@ -121,10 +138,33 @@ func _activate_powerup(kind: int, duration: float) -> void:
 	_powerup_timers[kind] = remaining
 	if kind == Pickup.Kind.PUTO_BUMBONG:
 		_dash_y = global_position.y
+		_post_dash_invincibility_remaining = 0.0
+		_invincibility_blink_elapsed = 0.0
+		_invincibility_visible = true
+		anim.modulate.a = 1.0
 	powerup_status_changed.emit(kind, true, remaining)
 
 func _effect_is_active(kind: int) -> bool:
 	return float(_powerup_timers.get(kind, 0.0)) > 0.0
+
+func _start_post_dash_invincibility() -> void:
+	_post_dash_invincibility_remaining = POST_DASH_INVINCIBILITY_DURATION
+	_invincibility_blink_elapsed = 0.0
+	_invincibility_visible = true
+
+func _update_post_dash_invincibility(delta: float) -> void:
+	if _post_dash_invincibility_remaining <= 0.0:
+		return
+
+	_post_dash_invincibility_remaining = maxf(_post_dash_invincibility_remaining - delta, 0.0)
+	_invincibility_blink_elapsed += delta
+	if _invincibility_blink_elapsed >= INVINCIBILITY_BLINK_INTERVAL:
+		_invincibility_blink_elapsed = fmod(_invincibility_blink_elapsed, INVINCIBILITY_BLINK_INTERVAL)
+		_invincibility_visible = not _invincibility_visible
+		anim.modulate.a = 1.0 if _invincibility_visible else 0.15
+
+	if _post_dash_invincibility_remaining == 0.0:
+		anim.modulate.a = 1.0
 
 func _spawn_dash_trail() -> void:
 	var particle := Polygon2D.new()

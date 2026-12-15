@@ -3,12 +3,13 @@
 [ext_resource type="PackedScene" path="res://scenes/obstacles/jeepney.tscn" id="1_orig"]
 [ext_resource type="Script" path="res://art_pack/obstacle.gd" id="s_obstacle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/obstacles/jeepney.png" id="2_art"]
+[ext_resource type="AudioStream" path="res://assets/audio/vehicle_beep2.mp3" id="beep2"]
 
 [node name="Jeepney" instance=ExtResource("1_orig")]
 script = ExtResource("s_obstacle")
 rush_eligible = true
-warn_before_spawn = true
 lane = 1
+rush_audio = Array[AudioStream]([ExtResource("beep2")])
 
 [node name="ColorRect" parent="." index="0"]
 visible = false

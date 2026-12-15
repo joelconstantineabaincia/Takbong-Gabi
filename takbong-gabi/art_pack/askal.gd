@@ -3,36 +3,64 @@ extends "res://art_pack/obstacle.gd"
 
 # Chance that a dog that is not rushing is sitting instead of walking.
 @export_range(0.0, 1.0) var sit_chance: float = 0.3
-@export_range(0.0, 1.0) var bounce_chance: float = 0.3
-@export_range(0.0, 30.0) var bounce_height: float = 14.0
-@export_range(0.0, 8.0) var bounce_frequency: float = 3.5
+@export_range(0.0, 60.0) var low_jump_distance: float = 24.0
+@export_range(0.0, 100.0) var middle_jump_distance: float = 56.0
+@export_range(0.0, 140.0) var high_jump_distance: float = 96.0
+@export_range(0.0, 10.0) var jump_frequency: float = 3.0
+@export_range(0.0, 140.0) var tracking_jump_max_distance: float = 120.0
+
+enum JumpStyle { LOW, MIDDLE, HIGH, TRACKING }
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var _rushing: bool = false
-var _bouncing: bool = false
-var _bounce_elapsed: float = 0.0
-var _bounce_phase: float = 0.0
-var _bounce_base_y: float = 0.0
+var _jump_style: int = JumpStyle.LOW
+var _jump_elapsed: float = 0.0
+var _jump_phase: float = 0.0
+var _jump_base_y: float = 0.0
+var _sitting: bool = false
 
 
 func _ready() -> void:
 	super()
-	_bouncing = randf() < bounce_chance
-	_bounce_base_y = position.y
-	_bounce_phase = randf_range(0.0, TAU)
+	_jump_style = randi_range(JumpStyle.LOW, JumpStyle.TRACKING)
+	_jump_base_y = position.y
+	_jump_phase = randf_range(0.0, TAU)
 	if _rushing:
 		_sprite.play(&"run")
 	elif randf() < sit_chance:
+		_sitting = true
 		_sprite.play(&"sit")
 	else:
 		_sprite.play(&"walk")
 
 func _process(delta: float) -> void:
 	super(delta)
-	if _bouncing:
-		_bounce_elapsed += delta
-		position.y = _bounce_base_y - absf(sin(_bounce_elapsed * bounce_frequency + _bounce_phase)) * bounce_height
+	if rush_waiting_for_release or _sitting:
+		return
+
+	_jump_elapsed += delta
+	var jump_distance: float = _jump_distance()
+	position.y = _jump_base_y - maxf(sin(_jump_elapsed * jump_frequency + _jump_phase), 0.0) * jump_distance
+
+func _jump_distance() -> float:
+	match _jump_style:
+		JumpStyle.LOW:
+			return low_jump_distance
+		JumpStyle.MIDDLE:
+			return middle_jump_distance
+		JumpStyle.HIGH:
+			return high_jump_distance
+		JumpStyle.TRACKING:
+			var player := get_tree().get_first_node_in_group("player") as Node2D
+			if player:
+				var player_y: float = get_parent().to_local(player.global_position).y
+				return clampf(
+					_jump_base_y - player_y,
+					low_jump_distance,
+					tracking_jump_max_distance
+				)
+	return 0.0
 
 
 # The spawner calls this before the dog enters the scene tree, so only remember it here.

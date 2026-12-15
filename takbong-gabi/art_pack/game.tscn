@@ -74,6 +74,7 @@ position = Vector2(0, 582)
 
 [node name="ObstacleSpawner" parent="ScrollingMap"]
 bottom_obstacles = Array[PackedScene]([ExtResource("ob_modern_jeep"), ExtResource("ob_jeepney"), ExtResource("ob_askal"), ExtResource("ob_people"), ExtResource("ob_umbrella"), ExtResource("ob_traffic_light"), ExtResource("ob_hanging_clothes")])
+balanced_bottom_obstacles = Array[PackedScene]([ExtResource("ob_modern_jeep"), ExtResource("ob_jeepney"), ExtResource("ob_askal")])
 middle_obstacles = Array[PackedScene]([ExtResource("ob_bird"), ExtResource("ob_saranggola")])
 top_obstacles = Array[PackedScene]([ExtResource("ob_power_line"), ExtResource("ob_parol_wire"), ExtResource("ob_banderitas")])
 
