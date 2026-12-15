@@ -1,16 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/obstacles/askal.tscn" id="1_orig"]
-[ext_resource type="Script" path="res://art_pack/obstacle.gd" id="s_obstacle"]
-[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal.png" id="2_art"]
+[ext_resource type="Script" path="res://art_pack/askal.gd" id="s_askal"]
+[ext_resource type="SpriteFrames" path="res://art_pack/askal_frames.tres" id="2_frames"]
 
 [node name="Askal" instance=ExtResource("1_orig")]
-script = ExtResource("s_obstacle")
-rush_eligible = false
+script = ExtResource("s_askal")
+rush_eligible = true
 lane = 1
 
 [node name="ColorRect" parent="." index="0"]
 visible = false
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_art")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"walk"

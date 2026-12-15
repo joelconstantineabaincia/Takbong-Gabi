@@ -1,13 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/game.tscn" id="game"]
+[ext_resource type="Script" path="res://art_pack/game.gd" id="game_gd"]
 [ext_resource type="Script" path="res://art_pack/player.gd" id="player_gd"]
 [ext_resource type="SpriteFrames" path="res://art_pack/player_frames.tres" id="frames"]
 [ext_resource type="Script" path="res://art_pack/pickup_spawner.gd" id="pickups_gd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/sky.png" id="bg_sky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/city.png" id="bg_city"]
+[ext_resource type="SpriteFrames" path="res://art_pack/sky_frames.tres" id="sky_frames"]
+[ext_resource type="SpriteFrames" path="res://art_pack/city_frames.tres" id="city_frames"]
 [ext_resource type="Texture2D" path="res://assets/sprites/background/road.png" id="bg_road"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/post.png" id="bg_post"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/anim/post_anim.png" id="bg_post_anim"]
+[ext_resource type="Script" path="res://art_pack/strip.gd" id="strip_gd"]
+[ext_resource type="Script" path="res://art_pack/scenery_fx.gd" id="fx_gd"]
 [ext_resource type="PackedScene" path="res://art_pack/obstacles/modern_jeep.tscn" id="ob_modern_jeep"]
 [ext_resource type="PackedScene" path="res://art_pack/obstacles/jeepney.tscn" id="ob_jeepney"]
 [ext_resource type="PackedScene" path="res://art_pack/obstacles/askal.tscn" id="ob_askal"]
@@ -24,22 +27,28 @@
 [ext_resource type="PackedScene" path="res://art_pack/pickup.tscn" id="pickup"]
 
 [node name="Game" instance=ExtResource("game")]
+script = ExtResource("game_gd")
 
 [node name="ColorRect" parent="ScrollingMap/Sky" index="0"]
 visible = false
 
-[node name="Sprite2D" type="Sprite2D" parent="ScrollingMap/Sky"]
+[node name="SkyAnim" type="AnimatedSprite2D" parent="ScrollingMap/Sky"]
 position = Vector2(0, 0)
 centered = false
-texture = ExtResource("bg_sky")
+sprite_frames = ExtResource("sky_frames")
+autoplay = "default"
+
+[node name="SceneryFX" type="Node2D" parent="ScrollingMap" index="1"]
+script = ExtResource("fx_gd")
 
 [node name="ColorRect" parent="ScrollingMap/City" index="0"]
 visible = false
 
-[node name="Sprite2D" type="Sprite2D" parent="ScrollingMap/City"]
+[node name="CityAnim" type="AnimatedSprite2D" parent="ScrollingMap/City"]
 position = Vector2(0, 300)
 centered = false
-texture = ExtResource("bg_city")
+sprite_frames = ExtResource("city_frames")
+autoplay = "default"
 
 [node name="ColorRect" parent="ScrollingMap/Road" index="0"]
 visible = false
@@ -52,10 +61,13 @@ texture = ExtResource("bg_road")
 [node name="ColorRect" parent="ScrollingMap/Foreground" index="0"]
 visible = false
 
-[node name="Post" type="Sprite2D" parent="ScrollingMap/Foreground"]
+[node name="Post" type="AnimatedSprite2D" parent="ScrollingMap/Foreground"]
 position = Vector2(400, 0)
 centered = false
-texture = ExtResource("bg_post")
+script = ExtResource("strip_gd")
+sheet = ExtResource("bg_post_anim")
+frame_count = 8
+fps = 6.0
 
 [node name="Floor" parent="ScrollingMap"]
 position = Vector2(0, 582)

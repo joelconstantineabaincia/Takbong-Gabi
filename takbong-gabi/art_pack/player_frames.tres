@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player_run_art.png" id="run"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_fly.png" id="fly"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_fall.png" id="fall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_crash.png" id="crash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player_ko.png" id="ko"]
 
 [sub_resource type="AtlasTexture" id="run0"]
 atlas = ExtResource("run")
@@ -43,6 +45,66 @@ region = Rect2(0, 0, 48, 48)
 [sub_resource type="AtlasTexture" id="fall1"]
 atlas = ExtResource("fall")
 region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash0"]
+atlas = ExtResource("crash")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash1"]
+atlas = ExtResource("crash")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash2"]
+atlas = ExtResource("crash")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash3"]
+atlas = ExtResource("crash")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash4"]
+atlas = ExtResource("crash")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash5"]
+atlas = ExtResource("crash")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash6"]
+atlas = ExtResource("crash")
+region = Rect2(288, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash7"]
+atlas = ExtResource("crash")
+region = Rect2(336, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash8"]
+atlas = ExtResource("crash")
+region = Rect2(384, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash9"]
+atlas = ExtResource("crash")
+region = Rect2(432, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="crash10"]
+atlas = ExtResource("crash")
+region = Rect2(480, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="ko0"]
+atlas = ExtResource("ko")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="ko1"]
+atlas = ExtResource("ko")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="ko2"]
+atlas = ExtResource("ko")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="ko3"]
+atlas = ExtResource("ko")
+region = Rect2(144, 0, 48, 48)
 
 [resource]
 animations = [{
@@ -90,4 +152,59 @@ animations = [{
 "loop": 1,
 "name": &"fall",
 "speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("crash0")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash1")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash2")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash3")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash4")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash5")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash6")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash7")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash8")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash9")
+}, {
+"duration": 1.0,
+"texture": SubResource("crash10")
+}],
+"loop": false,
+"name": &"crash",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("ko0")
+}, {
+"duration": 1.0,
+"texture": SubResource("ko1")
+}, {
+"duration": 1.0,
+"texture": SubResource("ko2")
+}, {
+"duration": 1.0,
+"texture": SubResource("ko3")
+}],
+"loop": true,
+"name": &"ko",
+"speed": 8.0
 }]
