@@ -7,7 +7,7 @@ extends AnimatedSprite2D
 
 func _ready() -> void:
 	var frames := SpriteFrames.new()
-	var width: int = sheet.get_width() / frame_count
+	var width: int = floori(float(sheet.get_width()) / float(frame_count))
 	for i in frame_count:
 		var frame_texture := AtlasTexture.new()
 		frame_texture.atlas = sheet

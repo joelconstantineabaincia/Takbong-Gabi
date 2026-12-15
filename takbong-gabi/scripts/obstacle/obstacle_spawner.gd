@@ -12,6 +12,11 @@ extends Node2D
 
 const RUSH_START_DELAY: float = 12.0
 const RUSH_RAMP_DURATION: float = 75.0
+const WARNING_LEAD_TIME: float = 2.0
+const WARNING_EDGE_PADDING: float = 16.0
+const WARNING_BLINK_HALF_PERIOD: float = 0.2
+const WARNING_FONT_SIZE: int = 50
+const WARNING_LABEL_SIZE: Vector2 = Vector2(64.0, 64.0)
 
 var elapsed_time: float = 0.0
 
@@ -56,7 +61,8 @@ func _on_timer_timeout() -> void:
 		return
 	
 	# Spawn just past the right edge of whatever viewport width is active
-	var spawn_x: float = get_viewport_rect().size.x + 120.0
+	var view_width: float = get_viewport_rect().size.x
+	var spawn_x: float = view_width + 120.0
 	var spawn_y: float = marker.position.y
 	
 	# Auto-snap Bottom obstacles flush onto the y = 540 road using their height
@@ -71,6 +77,11 @@ func _on_timer_timeout() -> void:
 	if "current_speed" in get_parent():
 		obstacle.speed = get_parent().get("current_speed")
 
+	# Warn for every rush-capable spawn once rushes are enabled, not just
+	# the ones selected by the random rush roll.
+	var should_warn: bool = obstacle.warn_before_spawn or (
+		obstacle.rush_eligible and elapsed_time >= RUSH_START_DELAY
+	)
 	if obstacle.rush_eligible and elapsed_time >= RUSH_START_DELAY:
 		var progress: float = clampf((elapsed_time - RUSH_START_DELAY) / RUSH_RAMP_DURATION, 0.0, 1.0)
 		var rush_chance: float = lerpf(0.15, 0.6, progress)
@@ -81,3 +92,33 @@ func _on_timer_timeout() -> void:
 			obstacle.start_rush(is_wavy, speed_bonus, wave_amplitude, 2.4)
 	
 	add_child(obstacle, true)
+	if should_warn:
+		var travel_speed: float = obstacle.speed + obstacle.extra_speed
+		obstacle.position.x = view_width + obstacle.get_visual_left_extent() + travel_speed * WARNING_LEAD_TIME
+		_show_warning(obstacle.position.y)
+
+func _show_warning(lane_y: float) -> void:
+	var indicator := Label.new()
+	indicator.text = "!"
+	indicator.size = WARNING_LABEL_SIZE
+	indicator.position = Vector2(
+		get_viewport_rect().size.x - WARNING_EDGE_PADDING - indicator.size.x,
+		lane_y - indicator.size.y * 0.5
+	)
+	indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	indicator.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	indicator.z_index = 20
+
+	var label_settings := LabelSettings.new()
+	label_settings.font_size = WARNING_FONT_SIZE
+	label_settings.font_color = Color("#ffeb3b")
+	label_settings.outline_size = 6
+	label_settings.outline_color = Color("#7d1600")
+	indicator.label_settings = label_settings
+	add_child(indicator)
+
+	var blink := create_tween()
+	blink.set_loops(int(WARNING_LEAD_TIME / (WARNING_BLINK_HALF_PERIOD * 2.0)))
+	blink.tween_property(indicator, "modulate:a", 0.0, WARNING_BLINK_HALF_PERIOD)
+	blink.tween_property(indicator, "modulate:a", 1.0, WARNING_BLINK_HALF_PERIOD)
+	blink.finished.connect(indicator.queue_free)
