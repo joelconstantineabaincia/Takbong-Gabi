@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/obstacles/hanging_clothes.tscn" id="1_orig"]
+[ext_resource type="Script" path="res://art_pack/obstacle.gd" id="s_obstacle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/hanging_clothes.png" id="2_art"]
+
+[sub_resource type="RectangleShape2D" id="hit"]
+size = Vector2(146, 110)
+
+[node name="Hanging Clothes" instance=ExtResource("1_orig")]
+script = ExtResource("s_obstacle")
+rush_eligible = false
+lane = 1
+
+[node name="ColorRect" parent="." index="0"]
+visible = false
+offset_left = -73.0
+offset_top = -55.0
+offset_right = 73.0
+offset_bottom = 55.0
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("hit")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_art")

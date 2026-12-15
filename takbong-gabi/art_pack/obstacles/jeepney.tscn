@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/obstacles/jeepney.tscn" id="1_orig"]
+[ext_resource type="Script" path="res://art_pack/obstacle.gd" id="s_obstacle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/jeepney.png" id="2_art"]
+
+[node name="Jeepney" instance=ExtResource("1_orig")]
+script = ExtResource("s_obstacle")
+rush_eligible = true
+lane = 1
+
+[node name="ColorRect" parent="." index="0"]
+visible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_art")

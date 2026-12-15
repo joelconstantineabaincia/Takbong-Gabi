@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/pickup.tscn" id="1_orig"]
+[ext_resource type="Script" path="res://art_pack/pickup.gd" id="s_pickup"]
+
+[node name="Pickup" instance=ExtResource("1_orig")]
+script = ExtResource("s_pickup")

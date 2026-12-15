@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game.tscn" id="game"]
+[ext_resource type="Script" path="res://art_pack/player.gd" id="player_gd"]
+[ext_resource type="SpriteFrames" path="res://art_pack/player_frames.tres" id="frames"]
+[ext_resource type="Script" path="res://art_pack/pickup_spawner.gd" id="pickups_gd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/sky.png" id="bg_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/city.png" id="bg_city"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/road.png" id="bg_road"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/post.png" id="bg_post"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/modern_jeep.tscn" id="ob_modern_jeep"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/jeepney.tscn" id="ob_jeepney"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/askal.tscn" id="ob_askal"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/people.tscn" id="ob_people"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/umbrella.tscn" id="ob_umbrella"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/traffic_light.tscn" id="ob_traffic_light"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/hanging_clothes.tscn" id="ob_hanging_clothes"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/bird.tscn" id="ob_bird"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/saranggola.tscn" id="ob_saranggola"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/power_line.tscn" id="ob_power_line"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/parol_wire.tscn" id="ob_parol_wire"]
+[ext_resource type="PackedScene" path="res://art_pack/obstacles/banderitas.tscn" id="ob_banderitas"]
+
+[ext_resource type="PackedScene" path="res://art_pack/pickup.tscn" id="pickup"]
+
+[node name="Game" instance=ExtResource("game")]
+
+[node name="ColorRect" parent="ScrollingMap/Sky" index="0"]
+visible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="ScrollingMap/Sky"]
+position = Vector2(0, 0)
+centered = false
+texture = ExtResource("bg_sky")
+
+[node name="ColorRect" parent="ScrollingMap/City" index="0"]
+visible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="ScrollingMap/City"]
+position = Vector2(0, 300)
+centered = false
+texture = ExtResource("bg_city")
+
+[node name="ColorRect" parent="ScrollingMap/Road" index="0"]
+visible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="ScrollingMap/Road"]
+position = Vector2(0, 540)
+centered = false
+texture = ExtResource("bg_road")
+
+[node name="ColorRect" parent="ScrollingMap/Foreground" index="0"]
+visible = false
+
+[node name="Post" type="Sprite2D" parent="ScrollingMap/Foreground"]
+position = Vector2(400, 0)
+centered = false
+texture = ExtResource("bg_post")
+
+[node name="Floor" parent="ScrollingMap"]
+position = Vector2(0, 582)
+
+[node name="ObstacleSpawner" parent="ScrollingMap"]
+bottom_obstacles = Array[PackedScene]([ExtResource("ob_modern_jeep"), ExtResource("ob_jeepney"), ExtResource("ob_askal"), ExtResource("ob_people"), ExtResource("ob_umbrella"), ExtResource("ob_traffic_light"), ExtResource("ob_hanging_clothes")])
+middle_obstacles = Array[PackedScene]([ExtResource("ob_bird"), ExtResource("ob_saranggola")])
+top_obstacles = Array[PackedScene]([ExtResource("ob_power_line"), ExtResource("ob_parol_wire"), ExtResource("ob_banderitas")])
+
+[node name="PickupSpawner" parent="ScrollingMap"]
+script = ExtResource("pickups_gd")
+pickup_scene = ExtResource("pickup")
+
+[node name="Player" parent="."]
+script = ExtResource("player_gd")
+
+[node name="AnimatedSprite2D" parent="Player"]
+sprite_frames = ExtResource("frames")
+animation = &"run"
+autoplay = "run"
+
+[editable path="ScrollingMap"]
+
+[editable path="Player"]
