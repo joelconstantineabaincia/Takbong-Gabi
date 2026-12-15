@@ -10,6 +10,9 @@ extends Node2D
 @onready var camera: Camera2D = $Camera2D
 
 const SHAKE_START_NIGHT: int = 5
+const SPEED_INCREASE_PER_NIGHT: float = 0.20
+const SPAWN_INTERVAL_REDUCTION_PER_NIGHT: float = 0.075
+const MIN_SPAWN_INTERVAL_SCALE: float = 0.45
 const SHAKE_INTENSITIES: Dictionary = {
 	5: 3.0,
 	6: 5.5,
@@ -60,13 +63,16 @@ func _process(delta: float) -> void:
 	camera.offset = Vector2(sway_x, sway_y) + jitter
 
 func _on_night_changed(new_night: int) -> void:
-	# +15% speed per Night (Night 1 = 1.0x -> Night 9 = 2.2x)
-	_night_speed_multiplier = 1.0 + float(new_night - 1) * 0.15
+	# Tune scrolling difficulty here; Night 9 reaches 2.6x the base speed.
+	_night_speed_multiplier = 1.0 + float(new_night - 1) * SPEED_INCREASE_PER_NIGHT
 	_apply_speed_scaling()
 
-	# Spawn obstacles faster each Night (down to 50% of initial timer wait)
+	# ObstacleSpawner's Timer wait_time sets the initial spawn interval.
 	if obstacle_timer:
-		var spawn_scale: float = maxf(1.0 - float(new_night - 1) * 0.065, 0.5)
+		var spawn_scale: float = maxf(
+			1.0 - float(new_night - 1) * SPAWN_INTERVAL_REDUCTION_PER_NIGHT,
+			MIN_SPAWN_INTERVAL_SCALE
+		)
 		obstacle_timer.wait_time = _base_spawn_wait * spawn_scale
 
 	# Start escalating camera shake from Night 5 onward
