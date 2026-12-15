@@ -7,6 +7,16 @@ extends Node2D
 @onready var player: GamePlayer = $Player
 @onready var scrolling_map: Node2D = $ScrollingMap
 @onready var obstacle_timer: Timer = get_node_or_null("ScrollingMap/ObstacleSpawner/Timer")
+@onready var camera: Camera2D = $Camera2D
+
+const SHAKE_START_NIGHT: int = 5
+const SHAKE_INTENSITIES: Dictionary = {
+	5: 3.0,
+	6: 5.5,
+	7: 8.0,
+	8: 11.0,
+	9: 14.5,
+}
 
 var is_game_over: bool = false
 var can_restart: bool = false
@@ -17,6 +27,8 @@ var _base_spawn_wait: float = 1.8
 
 var _night_speed_multiplier: float = 1.0
 var _dash_speed_multiplier: float = 1.0
+var _shake_strength: float = 0.0
+var _shake_time: float = 0.0
 
 func _ready() -> void:
 	_base_scroll_speed = float(scrolling_map.get("current_speed"))
@@ -32,6 +44,21 @@ func _ready() -> void:
 	player.score_bonus.connect(hud.add_score_bonus)
 	hud.night_changed.connect(_on_night_changed)
 
+func _process(delta: float) -> void:
+	if is_game_over or _shake_strength <= 0.0:
+		return
+
+	_shake_time += delta
+	# Blend smooth "antok/sleepy" sway with rapid road rumble
+	var sway_x: float = sin(_shake_time * 9.0) * (_shake_strength * 0.65)
+	var sway_y: float = cos(_shake_time * 13.0) * (_shake_strength * 0.65)
+	var jitter := Vector2(
+		randf_range(-_shake_strength, _shake_strength),
+		randf_range(-_shake_strength, _shake_strength)
+	) * 0.45
+
+	camera.offset = Vector2(sway_x, sway_y) + jitter
+
 func _on_night_changed(new_night: int) -> void:
 	# +15% speed per Night (Night 1 = 1.0x -> Night 9 = 2.2x)
 	_night_speed_multiplier = 1.0 + float(new_night - 1) * 0.15
@@ -41,6 +68,13 @@ func _on_night_changed(new_night: int) -> void:
 	if obstacle_timer:
 		var spawn_scale: float = maxf(1.0 - float(new_night - 1) * 0.065, 0.5)
 		obstacle_timer.wait_time = _base_spawn_wait * spawn_scale
+
+	# Start escalating camera shake from Night 5 onward
+	if new_night >= SHAKE_START_NIGHT:
+		_shake_strength = float(SHAKE_INTENSITIES.get(new_night, 14.5))
+	else:
+		_shake_strength = 0.0
+		camera.offset = Vector2.ZERO
 
 func _on_powerup_status_changed(kind: int, active: bool, _duration: float) -> void:
 	if kind == Pickup.Kind.PUTO_BUMBONG:
@@ -57,6 +91,7 @@ func trigger_game_over(obstacle_name: String) -> void:
 		return
 
 	is_game_over = true
+	camera.offset = Vector2.ZERO
 	hud.stop_and_save()
 	can_restart = false
 	reason_label.text = "Nasagasaan ng: " + _clean_obstacle_name(obstacle_name)
