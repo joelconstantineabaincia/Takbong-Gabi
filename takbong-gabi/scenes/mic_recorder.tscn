@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bn76vcro6ybs1"]
+
+[ext_resource type="Script" uid="uid://8ydhi641l666" path="res://scripts/mic_recorder.gd" id="1_58t3t"]
+
+[sub_resource type="AudioStreamMicrophone" id="AudioStreamMicrophone_xek3y"]
+
+[node name="MicRecorder" type="Node" unique_id=1346919704]
+script = ExtResource("1_58t3t")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1937581355]
+stream = SubResource("AudioStreamMicrophone_xek3y")
+autoplay = true
+bus = &"Record"
