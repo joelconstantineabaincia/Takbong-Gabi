@@ -2,7 +2,8 @@ extends Node2D
 
 @export_group("Obstacle Pools")
 @export var bottom_obstacles: Array[PackedScene] = []
-@export var balanced_bottom_obstacles: Array[PackedScene] = []
+@export var featured_bottom_obstacle: PackedScene
+@export_range(0.0, 1.0) var featured_bottom_obstacle_chance: float = 0.35
 @export var middle_obstacles: Array[PackedScene] = []
 @export var top_obstacles: Array[PackedScene] = []
 
@@ -100,20 +101,17 @@ func _on_timer_timeout() -> void:
 		_show_warning(obstacle.position.y, obstacle)
 
 func _pick_obstacle_scene(pool: Array[PackedScene], layer: int) -> PackedScene:
-	if layer != 0 or balanced_bottom_obstacles.is_empty():
+	if layer != 0 or featured_bottom_obstacle == null or not pool.has(featured_bottom_obstacle):
 		return pool.pick_random()
 
-	var balanced: Array[PackedScene] = []
 	var other: Array[PackedScene] = []
 	for scene in pool:
-		if balanced_bottom_obstacles.has(scene):
-			balanced.append(scene)
-		else:
+		if scene != featured_bottom_obstacle:
 			other.append(scene)
 
-	if balanced.is_empty() or other.is_empty():
-		return pool.pick_random()
-	return balanced.pick_random() if randf() < 0.5 else other.pick_random()
+	if other.is_empty() or randf() < featured_bottom_obstacle_chance:
+		return featured_bottom_obstacle
+	return other.pick_random()
 
 func _has_spawn_clearance(candidate: BaseObstacle, spawn_x: float) -> bool:
 	var candidate_bounds: Vector2 = candidate.get_horizontal_bounds()
