@@ -8,20 +8,24 @@
 [ext_resource type="Script" path="res://art_pack/strip.gd" id="6_strip"]
 [ext_resource type="Texture2D" path="res://assets/sprites/background/anim/post_anim.png" id="7_post"]
 [ext_resource type="Script" path="res://art_pack/scenery_fx.gd" id="8_fx"]
+[ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="9_pixel_font"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_Title"]
+font = ExtResource("9_pixel_font")
 font_size = 58
 font_color = Color(1, 0.94902, 0.760784, 1)
 outline_size = 10
 outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_Best"]
+font = ExtResource("9_pixel_font")
 font_size = 22
 font_color = Color(0.94902, 0.819608, 0.482353, 1)
 outline_size = 5
 outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_Distance"]
+font = ExtResource("9_pixel_font")
 font_size = 42
 font_color = Color(1, 1, 1, 1)
 outline_size = 7
@@ -34,12 +38,6 @@ border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
 border_color = Color(0.94902, 0.678431, 0.27451, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 12
 content_margin_left = 24.0
 content_margin_top = 22.0
 content_margin_right = 24.0
@@ -52,10 +50,6 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(1, 0.819608, 0.415686, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 content_margin_left = 26.0
 content_margin_top = 10.0
 content_margin_right = 26.0
@@ -68,10 +62,6 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(1, 0.901961, 0.588235, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 content_margin_left = 26.0
 content_margin_top = 10.0
 content_margin_right = 26.0
@@ -84,10 +74,6 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.94902, 0.678431, 0.27451, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 content_margin_left = 26.0
 content_margin_top = 10.0
 content_margin_right = 26.0
@@ -155,6 +141,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="PanelShadow" type="ColorRect" parent="CanvasLayer/MenuUI"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.44
+anchor_right = 0.5
+anchor_bottom = 0.44
+offset_left = -392.0
+offset_top = -182.0
+offset_right = 408.0
+offset_bottom = 198.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0352941, 0.027451, 0.105882, 0.95)
+
 [node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/MenuUI"]
 layout_mode = 1
 anchors_preset = 8
@@ -162,9 +164,9 @@ anchor_left = 0.5
 anchor_top = 0.44
 anchor_right = 0.5
 anchor_bottom = 0.44
-offset_left = -280.0
+offset_left = -400.0
 offset_top = -190.0
-offset_right = 280.0
+offset_right = 400.0
 offset_bottom = 190.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -201,6 +203,7 @@ vertical_alignment = 1
 [node name="StartButton" type="Button" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
 custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("9_pixel_font")
 theme_override_colors/font_color = Color(1, 0.94902, 0.760784, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 0.85098, 1)
 theme_override_colors/font_pressed_color = Color(0.94902, 0.819608, 0.482353, 1)
@@ -209,5 +212,23 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_Button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_ButtonHover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_ButtonPressed")
 text = "START"
+
+[node name="StartPointer" type="Node2D" parent="CanvasLayer/MenuUI"]
+z_index = 20
+scale = Vector2(3, 3)
+
+[node name="PointerShadow" type="Polygon2D" parent="CanvasLayer/MenuUI/StartPointer"]
+position = Vector2(2, 2)
+polygon = PackedVector2Array(0, 0, 0, 24, 7, 18, 14, 32, 20, 29, 13, 16, 26, 16)
+color = Color(0.0352941, 0.027451, 0.105882, 1)
+
+[node name="PointerOutline" type="Polygon2D" parent="CanvasLayer/MenuUI/StartPointer"]
+polygon = PackedVector2Array(0, 0, 0, 24, 7, 18, 14, 32, 20, 29, 13, 16, 26, 16)
+color = Color(0.0352941, 0.027451, 0.105882, 1)
+
+[node name="Pointer" type="Polygon2D" parent="CanvasLayer/MenuUI/StartPointer"]
+position = Vector2(1, 1)
+polygon = PackedVector2Array(0, 0, 0, 18, 5, 14, 12, 27, 16, 25, 9, 12, 21, 12)
+color = Color(1, 0.94902, 0.760784, 1)
 
 [connection signal="pressed" from="CanvasLayer/MenuUI/MenuPanel/MenuLayout/StartButton" to="." method="_on_start_pressed"]
