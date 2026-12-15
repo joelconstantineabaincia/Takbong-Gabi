@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal_run.png" id="run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal_sit.png" id="sit"]
+
+[sub_resource type="AtlasTexture" id="walk0"]
+atlas = ExtResource("walk")
+region = Rect2(0, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="walk1"]
+atlas = ExtResource("walk")
+region = Rect2(55, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="walk2"]
+atlas = ExtResource("walk")
+region = Rect2(110, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="walk3"]
+atlas = ExtResource("walk")
+region = Rect2(165, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="run0"]
+atlas = ExtResource("run")
+region = Rect2(0, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="run1"]
+atlas = ExtResource("run")
+region = Rect2(55, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="run2"]
+atlas = ExtResource("run")
+region = Rect2(110, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="run3"]
+atlas = ExtResource("run")
+region = Rect2(165, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="sit0"]
+atlas = ExtResource("sit")
+region = Rect2(0, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="sit1"]
+atlas = ExtResource("sit")
+region = Rect2(55, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="sit2"]
+atlas = ExtResource("sit")
+region = Rect2(110, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="sit3"]
+atlas = ExtResource("sit")
+region = Rect2(165, 0, 55, 40)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 8
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("run0")
+}, {
+"duration": 1.0,
+"texture": SubResource("run1")
+}, {
+"duration": 1.0,
+"texture": SubResource("run2")
+}, {
+"duration": 1.0,
+"texture": SubResource("run3")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("sit0")
+}, {
+"duration": 1.0,
+"texture": SubResource("sit1")
+}, {
+"duration": 1.0,
+"texture": SubResource("sit2")
+}, {
+"duration": 1.0,
+"texture": SubResource("sit3")
+}],
+"loop": true,
+"name": &"sit",
+"speed": 6
+}]
