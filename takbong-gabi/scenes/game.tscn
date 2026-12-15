@@ -54,6 +54,42 @@ content_margin_top = 12.0
 content_margin_right = 12.0
 content_margin_bottom = 12.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverRestartButton"]
+bg_color = Color(0.184314, 0.478431, 0.239216, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverRestartButtonHover"]
+bg_color = Color(0.247059, 0.592157, 0.301961, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.960784, 0.941176, 0.847059, 1)
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GameOverRestartButtonPressed"]
+bg_color = Color(0.121569, 0.345098, 0.168627, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.909804, 0.623529, 0.145098, 1)
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
 [node name="Game" type="Node2D" unique_id=1846685526 groups=["game_manager"]]
 script = ExtResource("1_lnu2h")
 
@@ -114,7 +150,7 @@ alignment = 1
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_pixel_font")
 theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 48
 text = "GAME OVER"
 horizontal_alignment = 1
 
@@ -152,24 +188,29 @@ text = "Nasagasaan ng: Obstacle"
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="ActionSpacer" type="Control" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Actions" type="HBoxContainer" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
 [node name="RestartButton" type="Button" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions" unique_id=1266623410]
-custom_minimum_size = Vector2(210, 54)
+custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_pixel_font")
 theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
 theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_GameOverButton")
-theme_override_styles/hover = SubResource("StyleBoxFlat_GameOverButtonHover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_GameOverButtonPressed")
+theme_override_styles/normal = SubResource("StyleBoxFlat_GameOverRestartButton")
+theme_override_styles/hover = SubResource("StyleBoxFlat_GameOverRestartButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_GameOverRestartButtonPressed")
 text = "RESTART"
 
 [node name="StartScreenButton" type="Button" parent="CanvasLayer/GameOverUI/ModalPanel/VBoxContainer/Actions"]
-custom_minimum_size = Vector2(250, 54)
+custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_pixel_font")
 theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
