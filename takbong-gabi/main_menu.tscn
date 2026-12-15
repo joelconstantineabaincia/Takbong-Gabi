@@ -1,0 +1,213 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/scrolling_map.gd" id="2_scroll"]
+[ext_resource type="SpriteFrames" path="res://art_pack/sky_frames.tres" id="3_sky"]
+[ext_resource type="SpriteFrames" path="res://art_pack/city_frames.tres" id="4_city"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/road.png" id="5_road"]
+[ext_resource type="Script" path="res://art_pack/strip.gd" id="6_strip"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/anim/post_anim.png" id="7_post"]
+[ext_resource type="Script" path="res://art_pack/scenery_fx.gd" id="8_fx"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_Title"]
+font_size = 58
+font_color = Color(1, 0.94902, 0.760784, 1)
+outline_size = 10
+outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_Best"]
+font_size = 22
+font_color = Color(0.94902, 0.819608, 0.482353, 1)
+outline_size = 5
+outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_Distance"]
+font_size = 42
+font_color = Color(1, 1, 1, 1)
+outline_size = 7
+outline_color = Color(0.14902, 0.0705882, 0.239216, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Panel"]
+bg_color = Color(0.0705882, 0.0470588, 0.176471, 0.88)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.94902, 0.678431, 0.27451, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 12
+content_margin_left = 24.0
+content_margin_top = 22.0
+content_margin_right = 24.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Button"]
+bg_color = Color(0.788235, 0.239216, 0.203922, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.819608, 0.415686, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 26.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ButtonHover"]
+bg_color = Color(0.909804, 0.352941, 0.239216, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.901961, 0.588235, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 26.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ButtonPressed"]
+bg_color = Color(0.65098, 0.176471, 0.168627, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.94902, 0.678431, 0.27451, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 26.0
+content_margin_top = 10.0
+content_margin_right = 26.0
+content_margin_bottom = 10.0
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="Node2D" parent="."]
+script = ExtResource("2_scroll")
+
+[node name="Sky" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(1152, 0)
+
+[node name="SkyAnim" type="AnimatedSprite2D" parent="Background/Sky"]
+centered = false
+sprite_frames = ExtResource("3_sky")
+autoplay = "default"
+
+[node name="SceneryFX" type="Node2D" parent="Background"]
+script = ExtResource("8_fx")
+
+[node name="City" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(1152, 0)
+
+[node name="CityAnim" type="AnimatedSprite2D" parent="Background/City"]
+position = Vector2(0, 300)
+centered = false
+sprite_frames = ExtResource("4_city")
+autoplay = "default"
+
+[node name="Road" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(1152, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Road"]
+position = Vector2(0, 540)
+centered = false
+texture = ExtResource("5_road")
+
+[node name="Foreground" type="Parallax2D" parent="Background"]
+z_index = 10
+repeat_size = Vector2(1152, 0)
+
+[node name="Post" type="AnimatedSprite2D" parent="Background/Foreground"]
+position = Vector2(400, 0)
+centered = false
+script = ExtResource("6_strip")
+sheet = ExtResource("7_post")
+frame_count = 8
+fps = 6.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="MenuUI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuPanel" type="PanelContainer" parent="CanvasLayer/MenuUI"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.44
+anchor_right = 0.5
+anchor_bottom = 0.44
+offset_left = -280.0
+offset_top = -190.0
+offset_right = 280.0
+offset_bottom = 190.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
+
+[node name="MenuLayout" type="VBoxContainer" parent="CanvasLayer/MenuUI/MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+label_settings = SubResource("LabelSettings_Title")
+text = "TAKBONG GABI"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BestDistanceTitle" type="Label" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_Best")
+text = "BEST DISTANCE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BestDistance" type="Label" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+label_settings = SubResource("LabelSettings_Distance")
+text = "0000m"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StartButton" type="Button" parent="CanvasLayer/MenuUI/MenuPanel/MenuLayout"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94902, 0.760784, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.85098, 1)
+theme_override_colors/font_pressed_color = Color(0.94902, 0.819608, 0.482353, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_Button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ButtonHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ButtonPressed")
+text = "START"
+
+[connection signal="pressed" from="CanvasLayer/MenuUI/MenuPanel/MenuLayout/StartButton" to="." method="_on_start_pressed"]
