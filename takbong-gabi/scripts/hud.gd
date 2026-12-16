@@ -52,6 +52,7 @@ func _ready() -> void:
 	_night_clear_audio_player.stream = NIGHT_CLEAR_AUDIO
 	_night_clear_audio_player.volume_db = NIGHT_CLEAR_AUDIO_VOLUME_DB
 	add_child(_night_clear_audio_player)
+	_night_clear_audio_player.play()
 	_show_night_transition(current_night)
 
 func _process(delta: float) -> void:
