@@ -7,6 +7,10 @@ extends Node2D
 @export var middle_obstacles: Array[PackedScene] = []
 @export var top_obstacles: Array[PackedScene] = []
 
+const PEOPLE_SCENE_PATH: String = "res://art_pack/obstacles/people.tscn"
+const TAHO_AUDIO: AudioStream = preload("res://assets/audio/taho.wav")
+const WARNING_AUDIO: AudioStream = preload("res://assets/audio/warning.mp3")
+
 @onready var timer: Timer = $Timer
 @onready var bottom_spawn: Marker2D = $BottomSpawn
 @onready var middle_spawn: Marker2D = $MiddleSpawn
@@ -20,14 +24,22 @@ const WARNING_BLINK_HALF_PERIOD: float = 0.2
 const WARNING_FONT_SIZE: int = 50
 const WARNING_LABEL_SIZE: Vector2 = Vector2(64.0, 64.0)
 const MIN_OBSTACLE_GAP: float = 100.0
+const TAHO_MIN_INTERVAL: float = 3.0
+const TAHO_VOLUME_DB: float = -12.0
+const WARNING_VOLUME_DB: float = -12.0
 
 var elapsed_time: float = 0.0
+var _last_taho_play_time: float = -TAHO_MIN_INTERVAL
+var _taho_audio_player: AudioStreamPlayer
+var _warning_audio_player: AudioStreamPlayer
 
 func _process(delta: float) -> void:
 	elapsed_time += delta
 
 func _ready() -> void:
 	timer.timeout.connect(_on_timer_timeout)
+	_taho_audio_player = _create_audio_player(TAHO_AUDIO, TAHO_VOLUME_DB)
+	_warning_audio_player = _create_audio_player(WARNING_AUDIO, WARNING_VOLUME_DB)
 	
 	var view_size: Vector2 = get_viewport_rect().size
 	var spawn_x: float = view_size.x + 120.0
@@ -96,9 +108,24 @@ func _on_timer_timeout() -> void:
 		return
 	
 	add_child(obstacle, true)
+	if scene.resource_path == PEOPLE_SCENE_PATH:
+		_play_taho_sound()
 	if will_rush:
 		obstacle.visible = false
 		_show_warning(obstacle.position.y, obstacle)
+
+func _create_audio_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
+	var audio_player := AudioStreamPlayer.new()
+	audio_player.stream = stream
+	audio_player.volume_db = volume_db
+	add_child(audio_player)
+	return audio_player
+
+func _play_taho_sound() -> void:
+	if _taho_audio_player.playing or elapsed_time - _last_taho_play_time < TAHO_MIN_INTERVAL:
+		return
+	_last_taho_play_time = elapsed_time
+	_taho_audio_player.play()
 
 func _pick_obstacle_scene(pool: Array[PackedScene], layer: int) -> PackedScene:
 	if layer != 0 or featured_bottom_obstacle == null or not pool.has(featured_bottom_obstacle):
@@ -164,6 +191,9 @@ func get_safe_obstacle_speed(obstacle: BaseObstacle, desired_speed: float, delta
 	return maxf(safe_speed, 0.0)
 
 func _show_warning(lane_y: float, obstacle: BaseObstacle) -> void:
+	if not _warning_audio_player.playing:
+		_warning_audio_player.play()
+
 	var indicator := Label.new()
 	indicator.text = "!"
 	indicator.size = WARNING_LABEL_SIZE

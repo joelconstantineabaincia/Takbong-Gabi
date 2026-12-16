@@ -10,6 +10,9 @@ extends "res://art_pack/obstacle.gd"
 @export_range(0.5, 8.0) var max_jump_frequency: float = 5.0
 @export_range(0.0, 600.0) var tracking_jump_max_distance: float = 520.0
 
+const JUMP_AUDIO: AudioStream = preload("res://assets/audio/jump.mp3")
+const JUMP_AUDIO_VOLUME_DB: float = -10.0
+
 enum JumpStyle { LOW, MIDDLE, SKY, TRACKING }
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -20,14 +23,21 @@ var _jump_elapsed: float = 0.0
 var _jump_phase: float = 0.0
 var _jump_frequency: float = 1.0
 var _jump_base_y: float = 0.0
+var _previous_jump_wave: float = 0.0
 var _sitting: bool = false
+var _jump_audio_player: AudioStreamPlayer
 
 
 func _ready() -> void:
 	super()
 	_jump_base_y = position.y
 	_jump_phase = randf_range(0.0, TAU)
+	_previous_jump_wave = sin(_jump_phase)
 	_jump_frequency = minf(min_jump_frequency, max_jump_frequency)
+	_jump_audio_player = AudioStreamPlayer.new()
+	_jump_audio_player.stream = JUMP_AUDIO
+	_jump_audio_player.volume_db = JUMP_AUDIO_VOLUME_DB
+	add_child(_jump_audio_player)
 	if _rushing:
 		_jump_style = randi_range(JumpStyle.LOW, JumpStyle.TRACKING)
 		_jump_frequency = randf_range(
@@ -47,10 +57,15 @@ func _process(delta: float) -> void:
 		return
 
 	_jump_elapsed += delta
+	var jump_wave: float = sin(_jump_elapsed * _jump_frequency + _jump_phase)
+	if jump_wave > 0.0 and _previous_jump_wave <= 0.0:
+		_jump_audio_player.stop()
+		_jump_audio_player.play()
+	_previous_jump_wave = jump_wave
 	var jump_distance: float = minf(_jump_distance(), maxf(_jump_base_y - _min_center_y, 0.0))
 	position.y = maxf(
 		_min_center_y,
-		_jump_base_y - maxf(sin(_jump_elapsed * _jump_frequency + _jump_phase), 0.0) * jump_distance
+		_jump_base_y - maxf(jump_wave, 0.0) * jump_distance
 	)
 
 func _jump_distance() -> float:
