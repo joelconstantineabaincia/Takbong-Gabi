@@ -14,6 +14,9 @@ extends Node2D
 @onready var camera: Camera2D = $Camera2D
 
 const SHAKE_START_NIGHT: int = 5
+const SELECT_AUDIO: AudioStream = preload("res://assets/audio/select.mp3")
+const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
+const UI_AUDIO_VOLUME_DB: float = -10.0
 const SPEED_INCREASE_PER_NIGHT: float = 0.20
 const SPAWN_INTERVAL_REDUCTION_PER_NIGHT: float = 0.075
 const MIN_SPAWN_INTERVAL_SCALE: float = 0.45
@@ -35,8 +38,11 @@ var _night_speed_multiplier: float = 1.0
 var _dash_speed_multiplier: float = 1.0
 var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
+var _select_audio_player: AudioStreamPlayer
+var _click_audio_player: AudioStreamPlayer
 
 func _ready() -> void:
+	_setup_ui_audio()
 	_base_scroll_speed = float(scrolling_map.get("current_speed"))
 	_base_meters_per_sec = hud.meters_per_second
 	if obstacle_timer:
@@ -122,3 +128,41 @@ func _on_start_screen_pressed() -> void:
 
 func _clean_obstacle_name(raw_name: String) -> String:
 	return raw_name.rstrip("0123456789")
+
+
+func _setup_ui_audio() -> void:
+	_select_audio_player = AudioStreamPlayer.new()
+	_select_audio_player.stream = SELECT_AUDIO
+	_select_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	add_child(_select_audio_player)
+
+	_click_audio_player = AudioStreamPlayer.new()
+	_click_audio_player.stream = CLICK_AUDIO
+	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	add_child(_click_audio_player)
+
+	_connect_button_audio(restart_button)
+	_connect_button_audio(start_screen_button)
+
+
+func _connect_button_audio(button: Button) -> void:
+	if button == null:
+		return
+	if not button.mouse_entered.is_connected(_play_select_sound):
+		button.mouse_entered.connect(_play_select_sound)
+	if not button.pressed.is_connected(_play_click_sound):
+		button.pressed.connect(_play_click_sound)
+
+
+func _play_select_sound() -> void:
+	if _select_audio_player == null or not _select_audio_player.is_inside_tree():
+		return
+	_select_audio_player.stop()
+	_select_audio_player.play()
+
+
+func _play_click_sound() -> void:
+	if _click_audio_player == null or not _click_audio_player.is_inside_tree():
+		return
+	_click_audio_player.stop()
+	_click_audio_player.play()

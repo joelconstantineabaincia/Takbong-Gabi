@@ -322,14 +322,14 @@ func _connect_button_audio(button: Button) -> void:
 
 
 func _play_select_sound() -> void:
-	if _select_audio_player == null:
+	if _select_audio_player == null or not _select_audio_player.is_inside_tree():
 		return
 	_select_audio_player.stop()
 	_select_audio_player.play()
 
 
 func _play_click_sound() -> void:
-	if _click_audio_player == null:
+	if _click_audio_player == null or not _click_audio_player.is_inside_tree():
 		return
 	_click_audio_player.stop()
 	_click_audio_player.play()
