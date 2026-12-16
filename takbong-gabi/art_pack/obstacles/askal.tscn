@@ -3,11 +3,14 @@
 [ext_resource type="PackedScene" path="res://scenes/obstacles/askal.tscn" id="1_orig"]
 [ext_resource type="Script" path="res://art_pack/askal.gd" id="s_askal"]
 [ext_resource type="SpriteFrames" path="res://art_pack/askal_frames.tres" id="2_frames"]
+[ext_resource type="AudioStream" path="res://assets/audio/bark1.mp3" id="bark1"]
+[ext_resource type="AudioStream" path="res://assets/audio/bark2.wav" id="bark2"]
 
 [node name="Askal" instance=ExtResource("1_orig")]
 script = ExtResource("s_askal")
 rush_eligible = true
 lane = 1
+rush_audio = Array[AudioStream]([ExtResource("bark1"), ExtResource("bark2")])
 
 [node name="ColorRect" parent="." index="0"]
 visible = false

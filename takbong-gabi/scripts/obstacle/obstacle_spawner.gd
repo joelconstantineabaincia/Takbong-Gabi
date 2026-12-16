@@ -2,8 +2,14 @@ extends Node2D
 
 @export_group("Obstacle Pools")
 @export var bottom_obstacles: Array[PackedScene] = []
+@export var featured_bottom_obstacle: PackedScene
+@export_range(0.0, 1.0) var featured_bottom_obstacle_chance: float = 0.35
 @export var middle_obstacles: Array[PackedScene] = []
 @export var top_obstacles: Array[PackedScene] = []
+
+const PEOPLE_SCENE_PATH: String = "res://art_pack/obstacles/people.tscn"
+const TAHO_AUDIO: AudioStream = preload("res://assets/audio/taho.wav")
+const WARNING_AUDIO: AudioStream = preload("res://assets/audio/warning.mp3")
 
 @onready var timer: Timer = $Timer
 @onready var bottom_spawn: Marker2D = $BottomSpawn
@@ -17,14 +23,23 @@ const WARNING_EDGE_PADDING: float = 16.0
 const WARNING_BLINK_HALF_PERIOD: float = 0.2
 const WARNING_FONT_SIZE: int = 50
 const WARNING_LABEL_SIZE: Vector2 = Vector2(64.0, 64.0)
+const MIN_OBSTACLE_GAP: float = 100.0
+const TAHO_MIN_INTERVAL: float = 3.0
+const TAHO_VOLUME_DB: float = -12.0
+const WARNING_VOLUME_DB: float = -12.0
 
 var elapsed_time: float = 0.0
+var _last_taho_play_time: float = -TAHO_MIN_INTERVAL
+var _taho_audio_player: AudioStreamPlayer
+var _warning_audio_player: AudioStreamPlayer
 
 func _process(delta: float) -> void:
 	elapsed_time += delta
 
 func _ready() -> void:
 	timer.timeout.connect(_on_timer_timeout)
+	_taho_audio_player = _create_audio_player(TAHO_AUDIO, TAHO_VOLUME_DB)
+	_warning_audio_player = _create_audio_player(WARNING_AUDIO, WARNING_VOLUME_DB)
 	
 	var view_size: Vector2 = get_viewport_rect().size
 	var spawn_x: float = view_size.x + 120.0
@@ -54,7 +69,7 @@ func _on_timer_timeout() -> void:
 	if pool.is_empty():
 		return
 	
-	var scene: PackedScene = pool.pick_random()
+	var scene: PackedScene = _pick_obstacle_scene(pool, layer)
 	var obstacle := scene.instantiate() as BaseObstacle
 	if obstacle == null:
 		push_error("Obstacle scene must inherit BaseObstacle: " + scene.resource_path)
@@ -77,11 +92,7 @@ func _on_timer_timeout() -> void:
 	if "current_speed" in get_parent():
 		obstacle.speed = get_parent().get("current_speed")
 
-	# Warn for every rush-capable spawn once rushes are enabled, not just
-	# the ones selected by the random rush roll.
-	var should_warn: bool = obstacle.warn_before_spawn or (
-		obstacle.rush_eligible and elapsed_time >= RUSH_START_DELAY
-	)
+	var will_rush: bool = false
 	if obstacle.rush_eligible and elapsed_time >= RUSH_START_DELAY:
 		var progress: float = clampf((elapsed_time - RUSH_START_DELAY) / RUSH_RAMP_DURATION, 0.0, 1.0)
 		var rush_chance: float = lerpf(0.15, 0.6, progress)
@@ -90,14 +101,99 @@ func _on_timer_timeout() -> void:
 			var speed_bonus: float = obstacle.speed * lerpf(0.6, 1.1, progress)
 			var wave_amplitude: float = lerpf(34.0, 52.0, progress)
 			obstacle.start_rush(is_wavy, speed_bonus, wave_amplitude, 2.4)
+			will_rush = true
+
+	if not _has_spawn_clearance(obstacle, spawn_x):
+		obstacle.free()
+		return
 	
 	add_child(obstacle, true)
-	if should_warn:
-		var travel_speed: float = obstacle.speed + obstacle.extra_speed
-		obstacle.position.x = view_width + obstacle.get_visual_left_extent() + travel_speed * WARNING_LEAD_TIME
-		_show_warning(obstacle.position.y)
+	if scene.resource_path == PEOPLE_SCENE_PATH:
+		_play_taho_sound()
+	if will_rush:
+		obstacle.visible = false
+		_show_warning(obstacle.position.y, obstacle)
 
-func _show_warning(lane_y: float) -> void:
+func _create_audio_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
+	var audio_player := AudioStreamPlayer.new()
+	audio_player.stream = stream
+	audio_player.volume_db = volume_db
+	add_child(audio_player)
+	return audio_player
+
+func _play_taho_sound() -> void:
+	if _taho_audio_player.playing or elapsed_time - _last_taho_play_time < TAHO_MIN_INTERVAL:
+		return
+	_last_taho_play_time = elapsed_time
+	_taho_audio_player.play()
+
+func _pick_obstacle_scene(pool: Array[PackedScene], layer: int) -> PackedScene:
+	if layer != 0 or featured_bottom_obstacle == null or not pool.has(featured_bottom_obstacle):
+		return pool.pick_random()
+
+	var other: Array[PackedScene] = []
+	for scene in pool:
+		if scene != featured_bottom_obstacle:
+			other.append(scene)
+
+	if other.is_empty() or randf() < featured_bottom_obstacle_chance:
+		return featured_bottom_obstacle
+	return other.pick_random()
+
+func _has_spawn_clearance(candidate: BaseObstacle, spawn_x: float) -> bool:
+	var candidate_bounds: Vector2 = candidate.get_horizontal_bounds()
+	var candidate_left: float = spawn_x + candidate_bounds.x
+	var candidate_right: float = spawn_x + candidate_bounds.y
+	var candidate_vertical_bounds: Vector2 = candidate.get_vertical_bounds()
+	var candidate_top: float = candidate.position.y + candidate_vertical_bounds.x
+	var candidate_bottom: float = candidate.position.y + candidate_vertical_bounds.y
+	for child in get_children():
+		if not child is BaseObstacle:
+			continue
+		var existing := child as BaseObstacle
+		var existing_vertical_bounds: Vector2 = existing.get_vertical_bounds()
+		var existing_top: float = existing.position.y + existing_vertical_bounds.x
+		var existing_bottom: float = existing.position.y + existing_vertical_bounds.y
+		if candidate_top >= existing_bottom or candidate_bottom <= existing_top:
+			continue
+		var existing_bounds: Vector2 = existing.get_horizontal_bounds()
+		var existing_left: float = existing.position.x + existing_bounds.x
+		var existing_right: float = existing.position.x + existing_bounds.y
+		if candidate_left < existing_right + MIN_OBSTACLE_GAP \
+				and candidate_right > existing_left - MIN_OBSTACLE_GAP:
+			return false
+	return true
+
+func get_safe_obstacle_speed(obstacle: BaseObstacle, desired_speed: float, delta: float) -> float:
+	var safe_speed: float = desired_speed
+	var obstacle_bounds: Vector2 = obstacle.get_horizontal_bounds()
+	var obstacle_left: float = obstacle.position.x + obstacle_bounds.x
+	var obstacle_vertical_bounds: Vector2 = obstacle.get_vertical_bounds()
+	var obstacle_top: float = obstacle.position.y + obstacle_vertical_bounds.x
+	var obstacle_bottom: float = obstacle.position.y + obstacle_vertical_bounds.y
+	for child in get_children():
+		if not child is BaseObstacle or child == obstacle:
+			continue
+		var leading := child as BaseObstacle
+		if leading.position.x >= obstacle.position.x:
+			continue
+		var leading_vertical_bounds: Vector2 = leading.get_vertical_bounds()
+		var leading_top: float = leading.position.y + leading_vertical_bounds.x
+		var leading_bottom: float = leading.position.y + leading_vertical_bounds.y
+		if obstacle_top >= leading_bottom or obstacle_bottom <= leading_top:
+			continue
+		var leading_bounds: Vector2 = leading.get_horizontal_bounds()
+		var gap: float = obstacle_left - (leading.position.x + leading_bounds.y)
+		if gap <= MIN_OBSTACLE_GAP:
+			var follow_speed: float = leading.get_movement_speed()
+			var allowed_speed: float = follow_speed + maxf(gap - MIN_OBSTACLE_GAP, 0.0) / maxf(delta, 0.001)
+			safe_speed = minf(safe_speed, allowed_speed)
+	return maxf(safe_speed, 0.0)
+
+func _show_warning(lane_y: float, obstacle: BaseObstacle) -> void:
+	if not _warning_audio_player.playing:
+		_warning_audio_player.play()
+
 	var indicator := Label.new()
 	indicator.text = "!"
 	indicator.size = WARNING_LABEL_SIZE
@@ -122,3 +218,8 @@ func _show_warning(lane_y: float) -> void:
 	blink.tween_property(indicator, "modulate:a", 0.0, WARNING_BLINK_HALF_PERIOD)
 	blink.tween_property(indicator, "modulate:a", 1.0, WARNING_BLINK_HALF_PERIOD)
 	blink.finished.connect(indicator.queue_free)
+	blink.finished.connect(_release_rushing_obstacle.bind(obstacle))
+
+func _release_rushing_obstacle(obstacle: BaseObstacle) -> void:
+	if is_instance_valid(obstacle) and not obstacle.is_queued_for_deletion():
+		obstacle.release_rush(get_viewport_rect().size.x)

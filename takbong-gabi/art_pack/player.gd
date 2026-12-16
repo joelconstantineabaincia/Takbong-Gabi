@@ -4,8 +4,11 @@ extends "res://scripts/player.gd"
 const Strip := preload("res://art_pack/strip.gd")
 const SHIELD_SHEET: Texture2D = preload("res://assets/sprites/pickups/shield_bubble_anim.png")
 const TRAIL_SHEET: Texture2D = preload("res://assets/sprites/pickups/puto_trail_anim.png")
+const RUNNING_AUDIO: AudioStreamWAV = preload("res://assets/audio/running.wav")
+const RUNNING_AUDIO_VOLUME_DB: float = -14.0
 
 var _shield: Strip
+var _running_audio_player: AudioStreamPlayer
 var _crashed: bool = false
 
 func _ready() -> void:
@@ -16,6 +19,12 @@ func _ready() -> void:
 	_shield.position = Vector2(0, -24)
 	_shield.visible = false
 	add_child(_shield)
+	var running_audio: AudioStreamWAV = RUNNING_AUDIO.duplicate() as AudioStreamWAV
+	running_audio.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_running_audio_player = AudioStreamPlayer.new()
+	_running_audio_player.stream = running_audio
+	_running_audio_player.volume_db = RUNNING_AUDIO_VOLUME_DB
+	add_child(_running_audio_player)
 	powerup_status_changed.connect(_on_art_powerup_changed)
 
 func _on_art_powerup_changed(kind: int, active: bool, _duration: float) -> void:
@@ -38,6 +47,7 @@ func _spawn_dash_trail() -> void:
 # Called by game.gd on a fatal hit: play the crash once, no more steering.
 func start_crash() -> void:
 	_crashed = true
+	_sync_running_audio(false)
 	_shield.visible = false
 	anim.rotation_degrees = 0.0
 	anim.play(&"crash")
@@ -54,12 +64,14 @@ func collect_pickup(kind: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	if _crashed:
+		_sync_running_audio(false)
 		# stay at the same x, just fall to the ground
 		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 		move_and_slide()
 		return
 	super(delta)
 	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
+		_sync_running_audio(false)
 		return
 	var next_anim: StringName = &"run"
 	if not is_on_floor():
@@ -67,3 +79,10 @@ func _physics_process(delta: float) -> void:
 		next_anim = &"fly" if is_thrusting else &"fall"
 	if anim.animation != next_anim:
 		anim.play(next_anim)
+	_sync_running_audio(next_anim == &"run")
+
+func _sync_running_audio(is_running: bool) -> void:
+	if is_running and not _running_audio_player.playing:
+		_running_audio_player.play()
+	elif not is_running and _running_audio_player.playing:
+		_running_audio_player.stop()

@@ -1,24 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dbxvyw34wpm7y"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal_walk.png" id="walk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal_run.png" id="run"]
-[ext_resource type="Texture2D" path="res://assets/sprites/obstacles/askal_sit.png" id="sit"]
-
-[sub_resource type="AtlasTexture" id="walk0"]
-atlas = ExtResource("walk")
-region = Rect2(0, 0, 55, 40)
-
-[sub_resource type="AtlasTexture" id="walk1"]
-atlas = ExtResource("walk")
-region = Rect2(55, 0, 55, 40)
-
-[sub_resource type="AtlasTexture" id="walk2"]
-atlas = ExtResource("walk")
-region = Rect2(110, 0, 55, 40)
-
-[sub_resource type="AtlasTexture" id="walk3"]
-atlas = ExtResource("walk")
-region = Rect2(165, 0, 55, 40)
+[ext_resource type="Texture2D" uid="uid://uopo16ptl674" path="res://assets/sprites/obstacles/askal_run.png" id="run"]
+[ext_resource type="Texture2D" uid="uid://rbufuiixf66i" path="res://assets/sprites/obstacles/askal_sit.png" id="sit"]
+[ext_resource type="Texture2D" uid="uid://dxaf30yph7yph" path="res://assets/sprites/obstacles/askal_walk.png" id="walk"]
 
 [sub_resource type="AtlasTexture" id="run0"]
 atlas = ExtResource("run")
@@ -52,25 +36,24 @@ region = Rect2(110, 0, 55, 40)
 atlas = ExtResource("sit")
 region = Rect2(165, 0, 55, 40)
 
+[sub_resource type="AtlasTexture" id="walk0"]
+atlas = ExtResource("walk")
+region = Rect2(0, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="walk1"]
+atlas = ExtResource("walk")
+region = Rect2(55, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="walk2"]
+atlas = ExtResource("walk")
+region = Rect2(110, 0, 55, 40)
+
+[sub_resource type="AtlasTexture" id="walk3"]
+atlas = ExtResource("walk")
+region = Rect2(165, 0, 55, 40)
+
 [resource]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("walk0")
-}, {
-"duration": 1.0,
-"texture": SubResource("walk1")
-}, {
-"duration": 1.0,
-"texture": SubResource("walk2")
-}, {
-"duration": 1.0,
-"texture": SubResource("walk3")
-}],
-"loop": true,
-"name": &"walk",
-"speed": 8
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("run0")
@@ -84,9 +67,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("run3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"run",
-"speed": 12
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -101,7 +84,24 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("sit3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"sit",
-"speed": 6
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk3")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
 }]

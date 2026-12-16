@@ -15,6 +15,11 @@ run/main_scene="res://main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="uid://cjaq4k1qur7aa"
+driver/enable_input=true
+
 [display]
 
 window/stretch/mode="canvas_items"
