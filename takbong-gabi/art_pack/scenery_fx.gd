@@ -9,6 +9,9 @@ const FIREWORK_FRAME_SIZE := Vector2i(80, 112)
 const FIREWORK_FRAMES := 12
 const FIREWORK_FPS := 12.0
 const SCREEN_WIDTH := 1152.0
+const FIREWORK_AUDIO: AudioStream = preload("res://assets/audio/fireworks.mp3")
+const FIREWORK_AUDIO_VOLUME_DB: float = -22.0
+const FIREWORK_AUDIO_CHANCE: float = 0.35
 
 @export var firework_interval := Vector2(2.0, 5.0)  # seconds between fireworks (min, max)
 @export var cloud_interval := Vector2(6.0, 14.0)    # seconds between new clouds (min, max)
@@ -17,6 +20,7 @@ const SCREEN_WIDTH := 1152.0
 var _firework_frames: Array[SpriteFrames] = []
 var _cloud_textures: Array[Texture2D] = []
 var _clouds: Array[Sprite2D] = []
+var _firework_audio_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -29,6 +33,10 @@ func _ready() -> void:
 		_spawn_cloud(randf_range(100.0, SCREEN_WIDTH - 200.0))
 	_schedule(firework_interval, _spawn_firework)
 	_schedule(cloud_interval, _spawn_cloud)
+	_firework_audio_player = AudioStreamPlayer.new()
+	_firework_audio_player.stream = FIREWORK_AUDIO
+	_firework_audio_player.volume_db = FIREWORK_AUDIO_VOLUME_DB
+	add_child(_firework_audio_player)
 
 
 func _process(delta: float) -> void:
@@ -58,6 +66,8 @@ func _spawn_firework() -> void:
 	add_child(sprite)
 	sprite.animation_finished.connect(sprite.queue_free)  # plays once, then frees itself
 	sprite.play(&"default")
+	if _firework_audio_player and not _firework_audio_player.playing and randf() < FIREWORK_AUDIO_CHANCE:
+		_firework_audio_player.play()
 
 
 func _spawn_cloud(x: float = SCREEN_WIDTH + 20.0) -> void:
