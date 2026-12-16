@@ -24,6 +24,8 @@ const NIGHT_TRANSITION_CYCLES: int = 2
 const NIGHT_TRANSITION_FADE_DURATION: float = 0.25
 const NIGHT_TRANSITION_HOLD_DURATION: float = 0.25
 const NIGHT_TRANSITION_GAP_DURATION: float = 0.15
+const NIGHT_CLEAR_AUDIO: AudioStream = preload("res://assets/audio/night_clear.mp3")
+const NIGHT_CLEAR_AUDIO_VOLUME_DB: float = -10.0
 
 var current_distance: float = 0.0
 var current_night: int = 1
@@ -34,11 +36,16 @@ var _dash_active: bool = false
 var _parol_active: bool = false
 var _powerup_time_left: Dictionary = {}
 var _night_transition_tween: Tween
+var _night_clear_audio_player: AudioStreamPlayer
 
 func _ready() -> void:
 	_load_highscore()
 	_update_labels()
 	_setup_night_transition()
+	_night_clear_audio_player = AudioStreamPlayer.new()
+	_night_clear_audio_player.stream = NIGHT_CLEAR_AUDIO
+	_night_clear_audio_player.volume_db = NIGHT_CLEAR_AUDIO_VOLUME_DB
+	add_child(_night_clear_audio_player)
 	_show_night_transition(current_night)
 
 func _process(delta: float) -> void:
@@ -55,6 +62,7 @@ func _check_night_progression() -> void:
 	var target_night: int = clampi(int(current_distance / meters_per_night) + 1, 1, MAX_NIGHTS)
 	if target_night != current_night:
 		current_night = target_night
+		_night_clear_audio_player.play()
 		_show_night_transition(current_night)
 		night_changed.emit(current_night)
 
