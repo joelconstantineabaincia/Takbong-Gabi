@@ -3,6 +3,9 @@ extends Control
 const GAME_SCENE: String = "res://art_pack/game.tscn"
 const LEADERBOARD_STORE = preload("res://scripts/leaderboard_store.gd")
 const PIXEL_FONT = preload("res://assets/fonts/PressStart2P-Regular.ttf")
+const SELECT_AUDIO: AudioStream = preload("res://assets/audio/select.mp3")
+const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
+const UI_AUDIO_VOLUME_DB: float = -10.0
 const GUIDE_TEXT_COLOR := Color("#F5F0D8")
 const GUIDE_ACCENT_COLOR := Color("#E89F25")
 const DEFAULT_PLAYER_NAME: String = "PLAYER"
@@ -65,8 +68,12 @@ const OBSTACLE_LAYERS := [
 @onready var obstacles_page: VBoxContainer = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage
 @onready var guide_scroll: ScrollContainer = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll
 
+var _select_audio_player: AudioStreamPlayer
+var _click_audio_player: AudioStreamPlayer
+
 
 func _ready() -> void:
+	_setup_ui_audio()
 	player_name_input.text = LEADERBOARD_STORE.get_last_player_name()
 	_refresh_menu_stats()
 	_build_guide_pages()
@@ -280,3 +287,49 @@ func _animate_start_pointer(pointer_start: Vector2, pointer_target: Vector2) -> 
 		start_pointer, "position", pointer_start, 0.5
 	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	point_tween.tween_interval(0.3)
+
+
+func _setup_ui_audio() -> void:
+	_select_audio_player = AudioStreamPlayer.new()
+	_select_audio_player.stream = SELECT_AUDIO
+	_select_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	add_child(_select_audio_player)
+
+	_click_audio_player = AudioStreamPlayer.new()
+	_click_audio_player.stream = CLICK_AUDIO
+	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	add_child(_click_audio_player)
+
+	_connect_button_audio(start_button)
+	_connect_button_audio(how_to_play_button)
+	_connect_button_audio_recursive(guide_overlay)
+
+
+func _connect_button_audio_recursive(node: Node) -> void:
+	if node is Button:
+		_connect_button_audio(node as Button)
+	for child in node.get_children():
+		_connect_button_audio_recursive(child)
+
+
+func _connect_button_audio(button: Button) -> void:
+	if button == null:
+		return
+	if not button.mouse_entered.is_connected(_play_select_sound):
+		button.mouse_entered.connect(_play_select_sound)
+	if not button.pressed.is_connected(_play_click_sound):
+		button.pressed.connect(_play_click_sound)
+
+
+func _play_select_sound() -> void:
+	if _select_audio_player == null:
+		return
+	_select_audio_player.stop()
+	_select_audio_player.play()
+
+
+func _play_click_sound() -> void:
+	if _click_audio_player == null:
+		return
+	_click_audio_player.stop()
+	_click_audio_player.play()
