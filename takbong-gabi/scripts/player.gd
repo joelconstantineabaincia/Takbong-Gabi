@@ -25,6 +25,19 @@ const MAGNET_DURATION: float = 10.0
 const DASH_SCORE_BONUS: int = 50
 const POST_DASH_INVINCIBILITY_DURATION: float = 1.5
 const INVINCIBILITY_BLINK_INTERVAL: float = 0.07
+const COIN_COLLECTED_AUDIO: AudioStream = preload("res://assets/audio/coin_received.mp3")
+const POWERUP_AUDIO: AudioStream = preload("res://assets/audio/powerup.mp3")
+const JETPACK_AUDIO: AudioStream = preload("res://assets/audio/jetpack.mp3")
+const HIT_AUDIO: AudioStream = preload("res://assets/audio/hit.mp3")
+const RUSH_AUDIO: AudioStream = preload("res://assets/audio/rush.mp3")
+const REVERSED_RUSH_AUDIO: AudioStream = preload("res://assets/audio/rush_reverse.wav")
+const COIN_AUDIO_VOLUME_DB: float = -12.0
+const COIN_AUDIO_PITCH_SCALE: float = 0.75
+const POWERUP_AUDIO_VOLUME_DB: float = -10.0
+const JETPACK_AUDIO_VOLUME_DB: float = -8.0
+const HIT_AUDIO_VOLUME_DB: float = -8.0
+const RUSH_AUDIO_VOLUME_DB: float = -8.0
+const RUSH_AUDIO_FIRST_PHASE_DURATION: float = 2.0
 
 var _powerup_timers: Dictionary = {}
 var _trail_timer: float = 0.0
@@ -33,6 +46,12 @@ var _was_thrusting: bool = false
 var _post_dash_invincibility_remaining: float = 0.0
 var _invincibility_blink_elapsed: float = 0.0
 var _invincibility_visible: bool = true
+var _coin_audio_player: AudioStreamPlayer
+var _powerup_audio_player: AudioStreamPlayer
+var _jetpack_audio_player: AudioStreamPlayer
+var _hit_audio_player: AudioStreamPlayer
+var _puto_rush_audio_player: AudioStreamPlayer
+var _puto_rush_audio_phase_remaining: float = 0.0
 
 func _process(delta: float) -> void:
 	for kind_value in _powerup_timers.keys():
@@ -49,14 +68,24 @@ func _process(delta: float) -> void:
 	_update_post_dash_invincibility(delta)
 
 	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
+		if _puto_rush_audio_phase_remaining > 0.0:
+			_puto_rush_audio_phase_remaining = maxf(
+				_puto_rush_audio_phase_remaining - delta,
+				0.0
+			)
+			if _puto_rush_audio_phase_remaining == 0.0:
+				_play_reversed_rush_audio()
 		_trail_timer -= delta
 		if _trail_timer <= 0.0:
 			_spawn_dash_trail()
 			_trail_timer = 0.05
+	else:
+		_stop_puto_rush_audio()
 
 func collect_pickup(kind: int) -> void:
 	match kind:
 		Pickup.Kind.COIN:
+			_play_coin_sound()
 			coin_collected.emit()
 		Pickup.Kind.LOLA_BLESSING:
 			_activate_powerup(kind, LOLA_SHIELD_DURATION)
@@ -68,6 +97,7 @@ func collect_pickup(kind: int) -> void:
 			_activate_powerup(kind, MAGNET_DURATION)
 
 func handle_obstacle_collision(obstacle: BaseObstacle) -> void:
+	_play_hit_sound()
 	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
 		obstacle.queue_free()
 		score_bonus.emit(DASH_SCORE_BONUS)
@@ -89,6 +119,8 @@ func is_magnet_active() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if _effect_is_active(Pickup.Kind.PUTO_BUMBONG):
+		_stop_jetpack_sound()
+		_was_thrusting = false
 		velocity = Vector2.ZERO
 		global_position.y = _dash_y
 		anim.rotation_degrees = 0.0
@@ -101,9 +133,11 @@ func _physics_process(delta: float) -> void:
 	if is_thrusting:
 		if not _was_thrusting:
 			velocity.y = minf(velocity.y, 0.0)
+			_play_jetpack_sound()
 		# Subtract gravity so thrust feels immediately responsive even when falling fast
 		velocity.y -= (thrust_force - gravity) * delta
 	else:
+		_stop_jetpack_sound()
 		velocity.y += gravity * delta
 	_was_thrusting = is_thrusting
 
@@ -136,13 +170,70 @@ func _physics_process(delta: float) -> void:
 func _activate_powerup(kind: int, duration: float) -> void:
 	var remaining: float = maxf(float(_powerup_timers.get(kind, 0.0)), duration)
 	_powerup_timers[kind] = remaining
+	_play_powerup_sound()
 	if kind == Pickup.Kind.PUTO_BUMBONG:
+		_start_puto_rush_audio()
 		_dash_y = global_position.y
 		_post_dash_invincibility_remaining = 0.0
 		_invincibility_blink_elapsed = 0.0
 		_invincibility_visible = true
 		anim.modulate.a = 1.0
 	powerup_status_changed.emit(kind, true, remaining)
+
+func _play_coin_sound() -> void:
+	if _coin_audio_player == null:
+		_coin_audio_player = _create_audio_player(COIN_COLLECTED_AUDIO, COIN_AUDIO_VOLUME_DB)
+	_coin_audio_player.pitch_scale = COIN_AUDIO_PITCH_SCALE
+	_coin_audio_player.stop()
+	_coin_audio_player.play()
+
+func _play_powerup_sound() -> void:
+	if _powerup_audio_player == null:
+		_powerup_audio_player = _create_audio_player(POWERUP_AUDIO, POWERUP_AUDIO_VOLUME_DB)
+	if not _powerup_audio_player.playing:
+		_powerup_audio_player.play()
+
+func _play_jetpack_sound() -> void:
+	if _jetpack_audio_player == null:
+		_jetpack_audio_player = _create_audio_player(JETPACK_AUDIO, JETPACK_AUDIO_VOLUME_DB)
+	_jetpack_audio_player.play()
+
+func _stop_jetpack_sound() -> void:
+	if _jetpack_audio_player and _jetpack_audio_player.playing:
+		_jetpack_audio_player.stop()
+
+func _play_hit_sound() -> void:
+	if _hit_audio_player == null:
+		_hit_audio_player = _create_audio_player(HIT_AUDIO, HIT_AUDIO_VOLUME_DB)
+	_hit_audio_player.stop()
+	_hit_audio_player.play()
+
+func _start_puto_rush_audio() -> void:
+	if _puto_rush_audio_player == null:
+		_puto_rush_audio_player = _create_audio_player(RUSH_AUDIO, RUSH_AUDIO_VOLUME_DB)
+	_puto_rush_audio_player.stop()
+	_puto_rush_audio_player.stream = RUSH_AUDIO
+	_puto_rush_audio_player.play()
+	_puto_rush_audio_phase_remaining = RUSH_AUDIO_FIRST_PHASE_DURATION
+
+func _play_reversed_rush_audio() -> void:
+	if _puto_rush_audio_player == null:
+		return
+	_puto_rush_audio_player.stop()
+	_puto_rush_audio_player.stream = REVERSED_RUSH_AUDIO
+	_puto_rush_audio_player.play()
+
+func _stop_puto_rush_audio() -> void:
+	_puto_rush_audio_phase_remaining = 0.0
+	if _puto_rush_audio_player and _puto_rush_audio_player.playing:
+		_puto_rush_audio_player.stop()
+
+func _create_audio_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
+	var audio_player := AudioStreamPlayer.new()
+	audio_player.stream = stream
+	audio_player.volume_db = volume_db
+	add_child(audio_player)
+	return audio_player
 
 func _effect_is_active(kind: int) -> bool:
 	return float(_powerup_timers.get(kind, 0.0)) > 0.0
