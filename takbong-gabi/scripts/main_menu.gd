@@ -1,0 +1,282 @@
+extends Control
+
+const GAME_SCENE: String = "res://art_pack/game.tscn"
+const LEADERBOARD_STORE = preload("res://scripts/leaderboard_store.gd")
+const PIXEL_FONT = preload("res://assets/fonts/PressStart2P-Regular.ttf")
+const GUIDE_TEXT_COLOR := Color("#F5F0D8")
+const GUIDE_ACCENT_COLOR := Color("#E89F25")
+const DEFAULT_PLAYER_NAME: String = "PLAYER"
+const POWERUP_ITEMS := [
+	{
+		"title": "Lola's Blessing:",
+		"description": "Grants a one-time use protective shield for 7 seconds."
+	},
+	{
+		"title": "Puto Bumbong (Purple Bamboo Rice Cake):",
+		"description": "Triggers a 4-second speed burst and invulnerability dash that rapidly increases score, leaves a purple muscovado & coconut trail, and smashes right through light obstacles."
+	},
+	{
+		"title": "Parol:",
+		"description": "Activates a 2x score multiplier for 5 seconds."
+	},
+	{
+		"title": "Bibingka Magnet:",
+		"description": "Pulls nearby coins toward the player for 10 seconds."
+	},
+]
+const OBSTACLE_LAYERS := [
+	{
+		"title": "BOTTOM LAYER (STREET LEVEL):",
+		"items": [
+			"White mini jeeps (modern PUJs)",
+			"Traditional jeepneys",
+			"Pedestrians / churchgoers",
+			"Askals (stray dogs)",
+		]
+	},
+	{
+		"title": "MIDDLE LAYER (MID-AIR / CHEST-TO-HEAD HEIGHT):",
+		"items": [
+			"Street vendor umbrellas (tentative)",
+			"Hanging clotheslines (tentative)",
+		]
+	},
+	{
+		"title": "TOP LAYER (OVERHEAD / SKY):",
+		"items": [
+			"Birds",
+			"Traffic lights",
+		]
+	},
+]
+
+@onready var best_distance_label: Label = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/DistanceStat/BestDistance
+@onready var start_button: Button = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/StartButton
+@onready var start_pointer: Node2D = $CanvasLayer/MenuUI/StartPointer
+@onready var how_to_play_button: Button = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/HowToPlayButton
+@onready var player_name_input: LineEdit = $CanvasLayer/MenuUI/StartLayout/MenuPanel/MenuLayout/PlayerNameInput
+@onready var leaderboard_rows: VBoxContainer = $CanvasLayer/MenuUI/StartLayout/LeaderboardPanel/LeaderboardLayout/LeaderboardRows
+@onready var guide_overlay: Control = $CanvasLayer/GuideOverlay
+@onready var controls_tab: Button = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs/ControlsTab
+@onready var powerups_tab: Button = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs/PowerupsTab
+@onready var obstacles_tab: Button = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideTabs/ObstaclesTab
+@onready var controls_page: VBoxContainer = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ControlsPage
+@onready var powerups_page: VBoxContainer = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/PowerupsPage
+@onready var obstacles_page: VBoxContainer = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll/GuideContent/ObstaclesPage
+@onready var guide_scroll: ScrollContainer = $CanvasLayer/GuideOverlay/GuidePanel/GuideLayout/GuideScroll
+
+
+func _ready() -> void:
+	player_name_input.text = LEADERBOARD_STORE.get_last_player_name()
+	_refresh_menu_stats()
+	_build_guide_pages()
+
+	await get_tree().process_frame
+	var button_rect: Rect2 = start_button.get_global_rect()
+	var pointer_target := Vector2(button_rect.end.x - 70.0, button_rect.position.y + 10.0)
+	var pointer_start := pointer_target + Vector2(50.0, 95.0)
+	start_pointer.position = pointer_start
+	_animate_start_pointer(pointer_start, pointer_target)
+
+
+func _on_start_pressed() -> void:
+	var player_name := LEADERBOARD_STORE.normalize_name(player_name_input.text)
+	if player_name.is_empty():
+		player_name = DEFAULT_PLAYER_NAME
+	player_name_input.text = player_name
+	LEADERBOARD_STORE.save_last_player_name(player_name)
+	_refresh_menu_stats()
+	player_name_input.release_focus()
+	Input.action_release(&"ui_accept")
+
+	var error := get_tree().change_scene_to_file(GAME_SCENE)
+	if error != OK:
+		push_error("Could not load game scene: %s" % error_string(error))
+
+
+func _on_player_name_changed(new_text: String) -> void:
+	var normalized_name := LEADERBOARD_STORE.normalize_name(new_text)
+	if normalized_name != new_text:
+		var caret_column: int = player_name_input.caret_column
+		player_name_input.text = normalized_name
+		player_name_input.caret_column = mini(caret_column, normalized_name.length())
+		_refresh_menu_stats()
+		return
+	_refresh_menu_stats()
+
+
+func _on_player_name_text_submitted(_submitted_text: String) -> void:
+	player_name_input.accept_event()
+	Input.action_release(&"ui_accept")
+
+
+func _on_how_to_play_pressed() -> void:
+	_show_guide_page(controls_page, controls_tab)
+	start_pointer.hide()
+	guide_overlay.show()
+	controls_tab.grab_focus()
+
+
+func _on_guide_close_pressed() -> void:
+	guide_overlay.hide()
+	start_pointer.show()
+	how_to_play_button.grab_focus()
+
+
+func _on_controls_tab_pressed() -> void:
+	_show_guide_page(controls_page, controls_tab)
+
+
+func _on_powerups_tab_pressed() -> void:
+	_show_guide_page(powerups_page, powerups_tab)
+
+
+func _on_obstacles_tab_pressed() -> void:
+	_show_guide_page(obstacles_page, obstacles_tab)
+
+
+func _show_guide_page(page: VBoxContainer, tab: Button) -> void:
+	controls_page.hide()
+	powerups_page.hide()
+	obstacles_page.hide()
+	page.show()
+	tab.button_pressed = true
+	guide_scroll.scroll_vertical = 0
+	guide_scroll.scroll_horizontal = 0
+
+
+func _refresh_menu_stats() -> void:
+	var player_name := LEADERBOARD_STORE.normalize_name(player_name_input.text)
+	var data: Dictionary = LEADERBOARD_STORE.load_data()
+	var player_best: int = LEADERBOARD_STORE.personal_best_from_data(data, player_name)
+	if player_name.is_empty():
+		var top_score: Array[Dictionary] = LEADERBOARD_STORE.top_scores_from_data(data, 1)
+		if not top_score.is_empty():
+			player_best = int(top_score[0]["score"])
+	best_distance_label.text = "%dm" % player_best
+
+	var top_records: Array[Dictionary] = LEADERBOARD_STORE.top_scores_from_data(data, 5)
+	for index in range(leaderboard_rows.get_child_count()):
+		var row := leaderboard_rows.get_child(index) as Label
+		var highlighted: bool = index == 0
+		if index < top_records.size():
+			var record: Dictionary = top_records[index]
+			var record_name: String = str(record["name"])
+			row.text = "#%d  %s  %dm" % [index + 1, record_name, int(record["score"])]
+			highlighted = highlighted or (not player_name.is_empty() and record_name == player_name)
+		else:
+			row.text = "#%d  ---  0m" % (index + 1)
+		var color: Color = GUIDE_ACCENT_COLOR if highlighted else GUIDE_TEXT_COLOR
+		row.add_theme_color_override("font_color", color)
+
+
+func _build_guide_pages() -> void:
+	_add_guide_text(
+		controls_page,
+		"HOVER UP:",
+		"Hold SPACE / Left Click / Tap to rise via caffeine-fueled jitters."
+	)
+	_add_guide_separator(controls_page)
+	_add_guide_text(
+		controls_page,
+		"DESCEND:",
+		"Release input to drop back down."
+	)
+
+	for index in POWERUP_ITEMS.size():
+		var powerup: Dictionary = POWERUP_ITEMS[index]
+		var row := powerups_page.get_child(index) as HBoxContainer
+		_set_guide_item_row(
+			row,
+			str(powerup["title"]),
+			str(powerup["description"]),
+			GUIDE_ACCENT_COLOR
+		)
+
+	var obstacle_child_index := 0
+	var system_title := obstacles_page.get_child(obstacle_child_index) as Label
+	_set_guide_section(system_title, "3-LAYER OBSTACLE SYSTEM")
+	obstacle_child_index += 1
+	for layer in OBSTACLE_LAYERS:
+		var layer_title := obstacles_page.get_child(obstacle_child_index) as Label
+		_set_guide_section(layer_title, str(layer["title"]))
+		obstacle_child_index += 1
+		for obstacle: String in layer["items"]:
+			var row := obstacles_page.get_child(obstacle_child_index) as HBoxContainer
+			_set_guide_item_row(row, obstacle, "", GUIDE_TEXT_COLOR)
+			obstacle_child_index += 1
+
+
+func _add_guide_text(page: VBoxContainer, title: String, description: String) -> void:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(row)
+
+	var text_column := VBoxContainer.new()
+	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_column.add_theme_constant_override("separation", 6)
+	text_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(text_column)
+
+	var title_label := Label.new()
+	title_label.text = title
+	title_label.add_theme_font_override("font", PIXEL_FONT)
+	title_label.add_theme_font_size_override("font_size", 18)
+	title_label.add_theme_color_override("font_color", GUIDE_ACCENT_COLOR)
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text_column.add_child(title_label)
+
+	if description.is_empty():
+		return
+
+	var description_label := Label.new()
+	description_label.text = description
+	description_label.add_theme_font_override("font", PIXEL_FONT)
+	description_label.add_theme_font_size_override("font_size", 16)
+	description_label.add_theme_color_override("font_color", GUIDE_TEXT_COLOR)
+	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	description_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text_column.add_child(description_label)
+
+
+func _set_guide_item_row(row: HBoxContainer, title: String, description: String, title_color: Color) -> void:
+	var title_label := row.get_node("TextColumn/TitleLabel") as Label
+	title_label.text = title
+	title_label.add_theme_color_override("font_color", title_color)
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	var description_label := row.get_node("TextColumn/DescriptionLabel") as Label
+	description_label.text = description
+	description_label.visible = not description.is_empty()
+	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _set_guide_section(section: Label, text: String) -> void:
+	section.text = text
+	section.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	section.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _add_guide_separator(page: VBoxContainer) -> void:
+	var separator := ColorRect.new()
+	separator.custom_minimum_size = Vector2(0, 2)
+	separator.color = Color(0.909804, 0.623529, 0.145098, 0.35)
+	separator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(separator)
+
+
+func _animate_start_pointer(pointer_start: Vector2, pointer_target: Vector2) -> void:
+	var point_tween := create_tween().set_loops()
+	point_tween.tween_property(
+		start_pointer, "position", pointer_target, 0.55
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	point_tween.tween_interval(0.2)
+	point_tween.tween_property(
+		start_pointer, "position", pointer_start, 0.5
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	point_tween.tween_interval(0.3)

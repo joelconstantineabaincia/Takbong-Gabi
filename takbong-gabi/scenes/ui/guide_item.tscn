@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/PressStart2P-Regular.ttf" id="1_pixel_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_IconSlot"]
+bg_color = Color(0.109804, 0.0941176, 0.180392, 1)
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[node name="GuideItem" type="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+mouse_filter = 2
+
+[node name="IconSlot" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_IconSlot")
+mouse_filter = 2
+
+[node name="TextureRect" type="TextureRect" parent="IconSlot"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="TextColumn" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="TextColumn"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_pixel_font")
+theme_override_colors/font_color = Color(0.909804, 0.623529, 0.145098, 1)
+theme_override_font_sizes/font_size = 16
+mouse_filter = 2
+
+[node name="DescriptionLabel" type="Label" parent="TextColumn"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_pixel_font")
+theme_override_colors/font_color = Color(0.960784, 0.941176, 0.847059, 1)
+theme_override_font_sizes/font_size = 16
+mouse_filter = 2
