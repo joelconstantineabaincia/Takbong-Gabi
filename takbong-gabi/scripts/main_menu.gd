@@ -40,8 +40,8 @@ const OBSTACLE_LAYERS := [
 	{
 		"title": "MIDDLE LAYER (MID-AIR / CHEST-TO-HEAD HEIGHT):",
 		"items": [
-			"Street vendor umbrellas (tentative)",
-			"Hanging clotheslines (tentative)",
+			"Street vendor umbrellas",
+			"Hanging clotheslines",
 		]
 	},
 	{
