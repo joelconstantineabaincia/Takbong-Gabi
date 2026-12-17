@@ -19,8 +19,8 @@ const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
 const TOWN_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/town.ogg")
 const GAMEOVER_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/gameover.ogg")
 const UI_AUDIO_VOLUME_DB: float = -10.0
-const TOWN_MUSIC_VOLUME_DB: float = -8.0
-const GAMEOVER_MUSIC_VOLUME_DB: float = -4.0
+const TOWN_MUSIC_VOLUME_DB: float = 0.0
+const GAMEOVER_MUSIC_VOLUME_DB: float = 2.0
 const GAMEOVER_MUSIC_DELAY: float = 2.0
 const SPEED_INCREASE_PER_NIGHT: float = 0.20
 const SPAWN_INTERVAL_REDUCTION_PER_NIGHT: float = 0.075
@@ -174,8 +174,8 @@ func _connect_button_audio(button: Button) -> void:
 		return
 	if not button.mouse_entered.is_connected(_play_select_sound):
 		button.mouse_entered.connect(_play_select_sound)
-	if not button.pressed.is_connected(_play_click_sound):
-		button.pressed.connect(_play_click_sound)
+	if not button.button_down.is_connected(_play_click_sound):
+		button.button_down.connect(_play_click_sound)
 
 
 func _play_select_sound() -> void:
