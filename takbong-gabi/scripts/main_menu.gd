@@ -398,6 +398,13 @@ func _setup_options_menu() -> void:
 	_options_button.size_flags_horizontal = how_to_play_button.size_flags_horizontal
 	_options_button.add_theme_font_override("font", PIXEL_FONT)
 	_options_button.add_theme_font_size_override("font_size", 14)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
+		var sb: StyleBox = how_to_play_button.get_theme_stylebox(state)
+		if sb:
+			_options_button.add_theme_stylebox_override(state, sb)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color"]:
+		if how_to_play_button.has_theme_color(color_name):
+			_options_button.add_theme_color_override(color_name, how_to_play_button.get_theme_color(color_name))
 	menu_layout.add_child(_options_button)
 	menu_layout.move_child(_options_button, how_to_play_button.get_index() + 1)
 	_connect_button_audio(_options_button)
