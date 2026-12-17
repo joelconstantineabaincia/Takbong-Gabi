@@ -7,6 +7,11 @@ signal night_changed(new_night: int)
 @export var meters_per_second: float = 15.0
 @export var meters_per_night: float = 1000.0 # Advance 1 Night every 1000m (Night 9 at 9000m)
 const LEADERBOARD_STORE = preload("res://scripts/leaderboard_store.gd")
+const PIXEL_FONT: Font = preload("res://assets/fonts/PressStart2P-Regular.ttf")
+const LOLA_ICON_TEX: Texture2D = preload("res://assets/sprites/pickups/lola_blessing_anim.png")
+const PUTO_ICON_TEX: Texture2D = preload("res://assets/sprites/pickups/puto_bumbong_anim.png")
+const PAROL_ICON_TEX: Texture2D = preload("res://assets/sprites/pickups/parol_pickup_anim.png")
+const MAGNET_ICON_TEX: Texture2D = preload("res://assets/sprites/pickups/bibingka_anim.png")
 const DEFAULT_PLAYER_NAME: String = "PLAYER"
 
 @onready var score_label: Label = $MarginContainer/VBoxContainer/ScoreLabel
@@ -40,12 +45,16 @@ var _parol_active: bool = false
 var _powerup_time_left: Dictionary = {}
 var _night_transition_tween: Tween
 var _night_clear_audio_player: AudioStreamPlayer
+var _powerup_slots: Dictionary = {}
+var _powerup_duration_labels: Dictionary = {}
 
 func _ready() -> void:
 	player_name = LEADERBOARD_STORE.get_last_player_name()
 	if player_name.is_empty():
 		player_name = DEFAULT_PLAYER_NAME
 	high_score = LEADERBOARD_STORE.get_personal_best(player_name)
+	_setup_hud_fonts()
+	_setup_powerup_slots()
 	_update_labels()
 	_setup_night_transition()
 	_night_clear_audio_player = AudioStreamPlayer.new()
@@ -101,7 +110,7 @@ func set_powerup_status(kind: int, active: bool, duration: float) -> void:
 		Pickup.Kind.PAROL:
 			_parol_active = active
 
-	var icon: Label = _get_powerup_icon(kind)
+	var icon: Control = _powerup_slots.get(kind, null)
 	if icon == null:
 		return
 
@@ -122,7 +131,8 @@ func _update_labels() -> void:
 
 func _setup_night_transition() -> void:
 	var label_settings := LabelSettings.new()
-	label_settings.font_size = 76
+	label_settings.font = PIXEL_FONT
+	label_settings.font_size = 64
 	label_settings.font_color = Color("#fff4d6")
 	label_settings.outline_size = 8
 	label_settings.outline_color = Color("#261344")
@@ -182,17 +192,58 @@ func _get_powerup_icon(kind: int) -> Label:
 	return null
 
 func _update_powerup_icon(kind: int, remaining: float) -> void:
-	var icon: Label = _get_powerup_icon(kind)
-	var prefix: String
-	match kind:
-		Pickup.Kind.LOLA_BLESSING:
-			prefix = "L"
-		Pickup.Kind.PUTO_BUMBONG:
-			prefix = "P"
-		Pickup.Kind.PAROL:
-			prefix = "2x"
-		Pickup.Kind.BIBINGKA_MAGNET:
-			prefix = "M"
-		_:
-			return
-	icon.text = "%s %d" % [prefix, int(ceil(remaining))]
+	var duration_label: Label = _powerup_duration_labels.get(kind, null)
+	if duration_label == null:
+		return
+	duration_label.text = "%ds" % int(ceil(remaining))
+
+
+func _setup_hud_fonts() -> void:
+	for label: Label in [score_label, highscore_label, coin_label, night_label]:
+		if label == null:
+			continue
+		label.add_theme_font_override("font", PIXEL_FONT)
+		label.add_theme_font_size_override("font_size", 14)
+
+
+func _setup_powerup_slots() -> void:
+	var container: Node = lola_icon.get_parent()
+	for old_icon: Label in [lola_icon, puto_icon, parol_icon, magnet_icon]:
+		if old_icon:
+			old_icon.hide()
+
+	var definitions := [
+		[Pickup.Kind.LOLA_BLESSING, LOLA_ICON_TEX],
+		[Pickup.Kind.PUTO_BUMBONG, PUTO_ICON_TEX],
+		[Pickup.Kind.PAROL, PAROL_ICON_TEX],
+		[Pickup.Kind.BIBINGKA_MAGNET, MAGNET_ICON_TEX],
+	]
+	for entry in definitions:
+		var kind: int = int(entry[0])
+		var sheet: Texture2D = entry[1] as Texture2D
+		var slot := VBoxContainer.new()
+		slot.alignment = BoxContainer.ALIGNMENT_CENTER
+		slot.add_theme_constant_override("separation", 2)
+		slot.hide()
+
+		var tex_rect := TextureRect.new()
+		var frame_size: int = sheet.get_height()
+		var atlas := AtlasTexture.new()
+		atlas.atlas = sheet
+		atlas.region = Rect2(0, 0, frame_size, frame_size)
+		tex_rect.texture = atlas
+		tex_rect.custom_minimum_size = Vector2(36, 36)
+		tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		slot.add_child(tex_rect)
+
+		var duration_label := Label.new()
+		duration_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		duration_label.add_theme_font_override("font", PIXEL_FONT)
+		duration_label.add_theme_font_size_override("font_size", 10)
+		duration_label.add_theme_color_override("font_color", Color("#fff4d6"))
+		slot.add_child(duration_label)
+
+		container.add_child(slot)
+		_powerup_slots[kind] = slot
+		_powerup_duration_labels[kind] = duration_label
