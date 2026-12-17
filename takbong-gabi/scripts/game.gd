@@ -19,8 +19,8 @@ const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
 const TOWN_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/town.ogg")
 const GAMEOVER_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/gameover.ogg")
 const UI_AUDIO_VOLUME_DB: float = -10.0
-const TOWN_MUSIC_VOLUME_DB: float = -18.0
-const GAMEOVER_MUSIC_VOLUME_DB: float = -14.0
+const TOWN_MUSIC_VOLUME_DB: float = -8.0
+const GAMEOVER_MUSIC_VOLUME_DB: float = -4.0
 const GAMEOVER_MUSIC_DELAY: float = 2.0
 const SPEED_INCREASE_PER_NIGHT: float = 0.20
 const SPAWN_INTERVAL_REDUCTION_PER_NIGHT: float = 0.075
@@ -142,11 +142,13 @@ func _setup_ui_audio() -> void:
 	_select_audio_player = AudioStreamPlayer.new()
 	_select_audio_player.stream = SELECT_AUDIO
 	_select_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	_select_audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_select_audio_player)
 
 	_click_audio_player = AudioStreamPlayer.new()
 	_click_audio_player.stream = CLICK_AUDIO
 	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	_click_audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_click_audio_player)
 
 	var town_music := TOWN_MUSIC.duplicate() as AudioStreamOggVorbis
