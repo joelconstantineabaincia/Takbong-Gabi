@@ -5,7 +5,9 @@ const LEADERBOARD_STORE = preload("res://scripts/leaderboard_store.gd")
 const PIXEL_FONT = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 const SELECT_AUDIO: AudioStream = preload("res://assets/audio/select.mp3")
 const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
+const START_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/start.ogg")
 const UI_AUDIO_VOLUME_DB: float = -10.0
+const START_MUSIC_VOLUME_DB: float = -16.0
 const GUIDE_TEXT_COLOR := Color("#F5F0D8")
 const GUIDE_ACCENT_COLOR := Color("#E89F25")
 const DEFAULT_PLAYER_NAME: String = "PLAYER"
@@ -70,6 +72,7 @@ const OBSTACLE_LAYERS := [
 
 var _select_audio_player: AudioStreamPlayer
 var _click_audio_player: AudioStreamPlayer
+var _start_music_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -299,6 +302,14 @@ func _setup_ui_audio() -> void:
 	_click_audio_player.stream = CLICK_AUDIO
 	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
 	add_child(_click_audio_player)
+
+	var start_music := START_MUSIC.duplicate() as AudioStreamOggVorbis
+	start_music.loop = true
+	_start_music_player = AudioStreamPlayer.new()
+	_start_music_player.stream = start_music
+	_start_music_player.volume_db = START_MUSIC_VOLUME_DB
+	add_child(_start_music_player)
+	_start_music_player.play()
 
 	_connect_button_audio(start_button)
 	_connect_button_audio(how_to_play_button)

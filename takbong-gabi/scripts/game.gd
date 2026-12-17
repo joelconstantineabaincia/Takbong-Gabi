@@ -16,7 +16,12 @@ extends Node2D
 const SHAKE_START_NIGHT: int = 5
 const SELECT_AUDIO: AudioStream = preload("res://assets/audio/select.mp3")
 const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
+const TOWN_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/town.ogg")
+const GAMEOVER_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/gameover.ogg")
 const UI_AUDIO_VOLUME_DB: float = -10.0
+const TOWN_MUSIC_VOLUME_DB: float = -18.0
+const GAMEOVER_MUSIC_VOLUME_DB: float = -14.0
+const GAMEOVER_MUSIC_DELAY: float = 2.0
 const SPEED_INCREASE_PER_NIGHT: float = 0.20
 const SPAWN_INTERVAL_REDUCTION_PER_NIGHT: float = 0.075
 const MIN_SPAWN_INTERVAL_SCALE: float = 0.45
@@ -40,6 +45,8 @@ var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
 var _select_audio_player: AudioStreamPlayer
 var _click_audio_player: AudioStreamPlayer
+var _town_music_player: AudioStreamPlayer
+var _gameover_music_player: AudioStreamPlayer
 
 func _ready() -> void:
 	_setup_ui_audio()
@@ -114,6 +121,7 @@ func trigger_game_over(obstacle_name: String) -> void:
 	new_best_label.visible = bool(run_result["is_new_best"])
 	reason_label.text = "Nasagasaan ng: " + _clean_obstacle_name(obstacle_name)
 	game_over_ui.show()
+	_on_game_over_music()
 	get_tree().paused = true
 
 func _on_restart_pressed() -> void:
@@ -141,6 +149,20 @@ func _setup_ui_audio() -> void:
 	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
 	add_child(_click_audio_player)
 
+	var town_music := TOWN_MUSIC.duplicate() as AudioStreamOggVorbis
+	town_music.loop = true
+	_town_music_player = AudioStreamPlayer.new()
+	_town_music_player.stream = town_music
+	_town_music_player.volume_db = TOWN_MUSIC_VOLUME_DB
+	add_child(_town_music_player)
+	_town_music_player.play()
+
+	_gameover_music_player = AudioStreamPlayer.new()
+	_gameover_music_player.stream = GAMEOVER_MUSIC
+	_gameover_music_player.volume_db = GAMEOVER_MUSIC_VOLUME_DB
+	_gameover_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_gameover_music_player)
+
 	_connect_button_audio(restart_button)
 	_connect_button_audio(start_screen_button)
 
@@ -166,3 +188,11 @@ func _play_click_sound() -> void:
 		return
 	_click_audio_player.stop()
 	_click_audio_player.play()
+
+
+func _on_game_over_music() -> void:
+	if _town_music_player and _town_music_player.playing:
+		_town_music_player.stop()
+	await get_tree().create_timer(GAMEOVER_MUSIC_DELAY, true).timeout
+	if is_game_over and _gameover_music_player and _gameover_music_player.is_inside_tree():
+		_gameover_music_player.play()
