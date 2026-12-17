@@ -8,6 +8,7 @@ const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
 const START_MUSIC: AudioStreamOggVorbis = preload("res://assets/music/start.ogg")
 const UI_AUDIO_VOLUME_DB: float = -10.0
 const START_MUSIC_VOLUME_DB: float = -6.0
+const AUDIO_SETTINGS_PATH: String = "user://audio_settings.cfg"
 const GUIDE_TEXT_COLOR := Color("#F5F0D8")
 const GUIDE_ACCENT_COLOR := Color("#E89F25")
 const DEFAULT_PLAYER_NAME: String = "PLAYER"
@@ -73,10 +74,16 @@ const OBSTACLE_LAYERS := [
 var _select_audio_player: AudioStreamPlayer
 var _click_audio_player: AudioStreamPlayer
 var _start_music_player: AudioStreamPlayer
+var _options_button: Button
+var _options_overlay: ColorRect
+var _music_value_label: Label
+var _sfx_value_label: Label
 
 
 func _ready() -> void:
+	_ensure_audio_buses()
 	_setup_ui_audio()
+	_setup_options_menu()
 	player_name_input.text = LEADERBOARD_STORE.get_last_player_name()
 	_refresh_menu_stats()
 	_build_guide_pages()
@@ -296,11 +303,13 @@ func _setup_ui_audio() -> void:
 	_select_audio_player = AudioStreamPlayer.new()
 	_select_audio_player.stream = SELECT_AUDIO
 	_select_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	_select_audio_player.bus = &"SFX"
 	add_child(_select_audio_player)
 
 	_click_audio_player = AudioStreamPlayer.new()
 	_click_audio_player.stream = CLICK_AUDIO
 	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	_click_audio_player.bus = &"SFX"
 	add_child(_click_audio_player)
 
 	var start_music := START_MUSIC.duplicate() as AudioStreamOggVorbis
@@ -308,6 +317,7 @@ func _setup_ui_audio() -> void:
 	_start_music_player = AudioStreamPlayer.new()
 	_start_music_player.stream = start_music
 	_start_music_player.volume_db = START_MUSIC_VOLUME_DB
+	_start_music_player.bus = &"Music"
 	add_child(_start_music_player)
 	_start_music_player.play()
 
@@ -344,3 +354,154 @@ func _play_click_sound() -> void:
 		return
 	_click_audio_player.stop()
 	_click_audio_player.play()
+
+
+func _ensure_audio_buses() -> void:
+	for bus_name: StringName in [&"Music", &"SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			var idx: int = AudioServer.bus_count
+			AudioServer.add_bus(idx)
+			AudioServer.set_bus_name(idx, bus_name)
+			AudioServer.set_bus_send(idx, &"Master")
+
+	var config := ConfigFile.new()
+	var music_vol: float = 1.0
+	var sfx_vol: float = 1.0
+	if config.load(AUDIO_SETTINGS_PATH) == OK:
+		music_vol = clampf(float(config.get_value("audio", "music", 1.0)), 0.0, 1.0)
+		sfx_vol = clampf(float(config.get_value("audio", "sfx", 1.0)), 0.0, 1.0)
+	_apply_bus_volume(&"Music", music_vol)
+	_apply_bus_volume(&"SFX", sfx_vol)
+
+
+func _apply_bus_volume(bus_name: StringName, linear_val: float) -> void:
+	var idx: int = AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		return
+	AudioServer.set_bus_mute(idx, linear_val <= 0.001)
+	if linear_val > 0.001:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(linear_val))
+
+
+func _save_audio_setting(key: String, linear_val: float) -> void:
+	var config := ConfigFile.new()
+	config.load(AUDIO_SETTINGS_PATH)
+	config.set_value("audio", key, linear_val)
+	config.save(AUDIO_SETTINGS_PATH)
+
+
+func _setup_options_menu() -> void:
+	var menu_layout: Node = how_to_play_button.get_parent()
+	_options_button = Button.new()
+	_options_button.text = "OPTIONS"
+	_options_button.custom_minimum_size = how_to_play_button.custom_minimum_size
+	_options_button.size_flags_horizontal = how_to_play_button.size_flags_horizontal
+	_options_button.add_theme_font_override("font", PIXEL_FONT)
+	_options_button.add_theme_font_size_override("font_size", 14)
+	menu_layout.add_child(_options_button)
+	menu_layout.move_child(_options_button, how_to_play_button.get_index() + 1)
+	_connect_button_audio(_options_button)
+	_options_button.pressed.connect(_on_options_pressed)
+
+	_options_overlay = ColorRect.new()
+	_options_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_options_overlay.color = Color(0.05, 0.03, 0.1, 0.78)
+	_options_overlay.hide()
+	$CanvasLayer.add_child(_options_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_options_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 260)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#1b102d")
+	style.border_color = GUIDE_ACCENT_COLOR
+	style.set_border_width_all(3)
+	style.set_content_margin_all(24)
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 18)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "OPTIONS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", PIXEL_FONT)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", GUIDE_ACCENT_COLOR)
+	vbox.add_child(title)
+
+	var music_idx: int = AudioServer.get_bus_index(&"Music")
+	var music_init: float = 0.0 if (music_idx == -1 or AudioServer.is_bus_mute(music_idx)) else db_to_linear(AudioServer.get_bus_volume_db(music_idx))
+	_music_value_label = _add_volume_row(vbox, "MUSIC VOLUME", music_init, _on_music_volume_changed)
+
+	var sfx_idx: int = AudioServer.get_bus_index(&"SFX")
+	var sfx_init: float = 0.0 if (sfx_idx == -1 or AudioServer.is_bus_mute(sfx_idx)) else db_to_linear(AudioServer.get_bus_volume_db(sfx_idx))
+	_sfx_value_label = _add_volume_row(vbox, "SFX VOLUME", sfx_init, _on_sfx_volume_changed)
+
+	var close_btn := Button.new()
+	close_btn.text = "CLOSE"
+	close_btn.custom_minimum_size = Vector2(140, 40)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.add_theme_font_override("font", PIXEL_FONT)
+	close_btn.add_theme_font_size_override("font_size", 14)
+	_connect_button_audio(close_btn)
+	close_btn.pressed.connect(func() -> void: _options_overlay.hide())
+	vbox.add_child(close_btn)
+
+
+func _add_volume_row(parent: VBoxContainer, label_text: String, initial_val: float, on_changed: Callable) -> Label:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+
+	var header := HBoxContainer.new()
+	row.add_child(header)
+
+	var name_lbl := Label.new()
+	name_lbl.text = label_text
+	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_lbl.add_theme_font_override("font", PIXEL_FONT)
+	name_lbl.add_theme_font_size_override("font_size", 12)
+	name_lbl.add_theme_color_override("font_color", GUIDE_TEXT_COLOR)
+	header.add_child(name_lbl)
+
+	var val_lbl := Label.new()
+	val_lbl.text = "%d%%" % int(round(initial_val * 100.0))
+	val_lbl.add_theme_font_override("font", PIXEL_FONT)
+	val_lbl.add_theme_font_size_override("font_size", 12)
+	val_lbl.add_theme_color_override("font_color", GUIDE_ACCENT_COLOR)
+	header.add_child(val_lbl)
+
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = clampf(initial_val, 0.0, 1.0)
+	slider.value_changed.connect(on_changed)
+	row.add_child(slider)
+
+	return val_lbl
+
+
+func _on_options_pressed() -> void:
+	if _options_overlay:
+		_options_overlay.show()
+
+
+func _on_music_volume_changed(value: float) -> void:
+	_apply_bus_volume(&"Music", value)
+	_save_audio_setting("music", value)
+	if _music_value_label:
+		_music_value_label.text = "%d%%" % int(round(value * 100.0))
+
+
+func _on_sfx_volume_changed(value: float) -> void:
+	_apply_bus_volume(&"SFX", value)
+	_save_audio_setting("sfx", value)
+	if _sfx_value_label:
+		_sfx_value_label.text = "%d%%" % int(round(value * 100.0))

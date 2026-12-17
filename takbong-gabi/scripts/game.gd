@@ -114,6 +114,8 @@ func trigger_game_over(obstacle_name: String) -> void:
 		return
 
 	is_game_over = true
+	if _town_music_player and _town_music_player.playing:
+		_town_music_player.stop()
 	camera.offset = Vector2.ZERO
 	var run_result: Dictionary = hud.stop_and_save()
 	distance_label.text = "DISTANCE: %dm" % int(hud.current_distance)
@@ -142,12 +144,16 @@ func _setup_ui_audio() -> void:
 	_select_audio_player = AudioStreamPlayer.new()
 	_select_audio_player.stream = SELECT_AUDIO
 	_select_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	if AudioServer.get_bus_index(&"SFX") != -1:
+		_select_audio_player.bus = &"SFX"
 	_select_audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_select_audio_player)
 
 	_click_audio_player = AudioStreamPlayer.new()
 	_click_audio_player.stream = CLICK_AUDIO
 	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	if AudioServer.get_bus_index(&"SFX") != -1:
+		_click_audio_player.bus = &"SFX"
 	_click_audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_click_audio_player)
 
@@ -156,12 +162,16 @@ func _setup_ui_audio() -> void:
 	_town_music_player = AudioStreamPlayer.new()
 	_town_music_player.stream = town_music
 	_town_music_player.volume_db = TOWN_MUSIC_VOLUME_DB
+	if AudioServer.get_bus_index(&"Music") != -1:
+		_town_music_player.bus = &"Music"
 	add_child(_town_music_player)
 	_town_music_player.play()
 
 	_gameover_music_player = AudioStreamPlayer.new()
 	_gameover_music_player.stream = GAMEOVER_MUSIC
 	_gameover_music_player.volume_db = GAMEOVER_MUSIC_VOLUME_DB
+	if AudioServer.get_bus_index(&"Music") != -1:
+		_gameover_music_player.bus = &"Music"
 	_gameover_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_gameover_music_player)
 
