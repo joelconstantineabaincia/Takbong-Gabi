@@ -497,11 +497,23 @@ func _show_title() -> void:
 	var title_text := "TAKBONG GABI"
 	var letter_size := 64
 	var first_x: float = cx - letter_size * title_text.length() * 0.5
+	var title_settings := LabelSettings.new()
+	title_settings.font = PIXEL_FONT
+	title_settings.font_size = letter_size
+	title_settings.font_color = CREAM
+	title_settings.outline_size = 14
+	title_settings.outline_color = INK
+	title_settings.shadow_size = 8
+	title_settings.shadow_color = Color(0.839216, 0.286275, 0.0431373, 1)
+	title_settings.shadow_offset = Vector2(8, 8)
 	for i in title_text.length():
 		var ch := title_text.substr(i, 1)
 		if ch == " ":
 			continue
-		var letter := _lbl(ch, letter_size, CREAM, 14, INK)
+		var letter := Label.new()
+		letter.text = ch
+		letter.label_settings = title_settings
+		letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		letter.size = Vector2(letter_size, letter_size)
 		letter.position = Vector2(first_x + i * letter_size, 188.0)
 		letter.pivot_offset = Vector2(letter_size * 0.5, letter_size * 0.5)
