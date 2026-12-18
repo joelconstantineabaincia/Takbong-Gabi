@@ -1,6 +1,7 @@
 extends Control
 
 const GAME_SCENE: String = "res://art_pack/game.tscn"
+const INTRO_SCENE: String = "res://intro/intro_cutscene.tscn"
 const LEADERBOARD_STORE = preload("res://scripts/leaderboard_store.gd")
 const PIXEL_FONT = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 const SELECT_AUDIO: AudioStream = preload("res://assets/audio/select.mp3")
@@ -106,9 +107,11 @@ func _on_start_pressed() -> void:
 	player_name_input.release_focus()
 	Input.action_release(&"ui_accept")
 
-	var error := get_tree().change_scene_to_file(GAME_SCENE)
+	# START always plays the (skippable) intro. The game's RETRY button reloads the game scene
+	# directly, so retries never replay it.
+	var error := get_tree().change_scene_to_file(INTRO_SCENE)
 	if error != OK:
-		push_error("Could not load game scene: %s" % error_string(error))
+		push_error("Could not load the intro: %s" % error_string(error))
 
 
 func _on_player_name_changed(new_text: String) -> void:
