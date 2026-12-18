@@ -5,7 +5,11 @@ enum CoinPattern {
 	MIDDLE,
 	BOTTOM,
 	WAVY,
-	ZIGZAG
+	ZIGZAG,
+	GRID_TOP,
+	GRID_MIDDLE,
+	GRID_BOTTOM,
+	LONG_ZIGZAG
 }
 
 @export var pickup_scene: PackedScene
@@ -14,6 +18,10 @@ enum CoinPattern {
 @onready var powerup_timer: Timer = $PowerupTimer
 
 const COIN_SPACING: float = 56.0
+const GRID_ROWS: int = 3
+const GRID_COLS: int = 10
+const GRID_ROW_SPACING: float = 44.0
+const LONG_ZIGZAG_COUNT: int = 16
 
 var elapsed_time: float = 0.0
 var _last_coin_wave_time: float = -100.0
@@ -59,14 +67,33 @@ func _on_powerup_timer_timeout() -> void:
 
 func _spawn_coin_wave() -> void:
 	var view_size: Vector2 = get_viewport_rect().size
-	var count: int = randi_range(7, 9)
-	var pattern: int = randi_range(CoinPattern.TOP, CoinPattern.ZIGZAG)
+	var ground_y: float = view_size.y * 0.833333
+	var pattern: int = randi_range(CoinPattern.TOP, CoinPattern.LONG_ZIGZAG)
+
+	if pattern in [CoinPattern.GRID_TOP, CoinPattern.GRID_MIDDLE, CoinPattern.GRID_BOTTOM]:
+		var base_y: float = view_size.y * 0.46
+		if pattern == CoinPattern.GRID_TOP:
+			base_y = view_size.y * 0.20
+		elif pattern == CoinPattern.GRID_BOTTOM:
+			base_y = view_size.y * 0.70
+		for row in range(GRID_ROWS):
+			var row_y: float = clampf(
+				base_y + (float(row) - float(GRID_ROWS - 1) * 0.5) * GRID_ROW_SPACING,
+				40.0,
+				ground_y - 20.0
+			)
+			for col in range(GRID_COLS):
+				var coin_position := Vector2(view_size.x + 120.0 + col * COIN_SPACING, row_y)
+				_spawn_pickup(Pickup.Kind.COIN, coin_position)
+		return
+
+	var count: int = LONG_ZIGZAG_COUNT if pattern == CoinPattern.LONG_ZIGZAG else randi_range(7, 9)
 	var middle_y: float = randf_range(view_size.y * 0.34, view_size.y * 0.62)
 	var middle_slope: float = randf_range(-0.2, 0.2)
 	var wave_center: float = randf_range(view_size.y * 0.4, view_size.y * 0.56)
 	var wave_amplitude: float = randf_range(30.0, 48.0)
 	var wave_phase: float = randf_range(0.0, TAU)
-	var zigzag_amplitude: float = randf_range(30.0, 48.0)
+	var zigzag_amplitude: float = randf_range(64.0, 84.0) if pattern == CoinPattern.LONG_ZIGZAG else randf_range(30.0, 48.0)
 
 	for index in range(count):
 		var y: float
@@ -79,10 +106,9 @@ func _spawn_coin_wave() -> void:
 				y = view_size.y * 0.76
 			CoinPattern.WAVY:
 				y = wave_center + sin(float(index) * 0.75 + wave_phase) * wave_amplitude
-			CoinPattern.ZIGZAG:
+			CoinPattern.ZIGZAG, CoinPattern.LONG_ZIGZAG:
 				y = wave_center + (zigzag_amplitude if index % 2 == 0 else -zigzag_amplitude)
 
-		var ground_y: float = view_size.y * 0.833333
 		y = clampf(y, 40.0, ground_y - 20.0)
 		var coin_position: Vector2 = Vector2(view_size.x + 120.0 + index * COIN_SPACING, y)
 		_spawn_pickup(Pickup.Kind.COIN, coin_position)
