@@ -9,6 +9,9 @@ const GAME_SCENE: String = "res://art_pack/game.tscn"
 const SceneryFX = preload("res://art_pack/scenery_fx.gd")
 
 const PIXEL_FONT: FontFile = preload("res://assets/fonts/PressStart2P-Regular.ttf")
+const SELECT_AUDIO: AudioStream = preload("res://assets/audio/select.mp3")
+const CLICK_AUDIO: AudioStream = preload("res://assets/audio/click.mp3")
+const UI_AUDIO_VOLUME_DB: float = -10.0
 const SKY_FRAMES: SpriteFrames = preload("res://art_pack/sky_frames.tres")
 const CITY_FRAMES: SpriteFrames = preload("res://art_pack/city_frames.tres")
 const ROAD_TEX: Texture2D = preload("res://assets/sprites/background/road.png")
@@ -109,6 +112,8 @@ var _flash_rect: ColorRect
 var _fade: ColorRect
 var _skip_button: Button
 var _skip_hint: Label
+var _select_audio_player: AudioStreamPlayer
+var _click_audio_player: AudioStreamPlayer
 var _music: AudioStreamPlayer
 var _sfx_root: Node
 var _sfx_cache: Dictionary = {}
@@ -1040,6 +1045,9 @@ func _build_overlays() -> void:
 	_skip_button.add_theme_stylebox_override("hover", _box(Color(0.17, 0.13, 0.3, 0.95), AMBER, 2, 8))
 	_skip_button.add_theme_stylebox_override("pressed", _box(Color(0.3, 0.2, 0.1, 1.0), AMBER, 2, 8))
 	_skip_button.pressed.connect(func() -> void: _finish(true))
+	_setup_skip_audio()
+	_skip_button.mouse_entered.connect(_play_select_sound)
+	_skip_button.button_down.connect(_play_click_sound)
 	skip_layer.add_child(_skip_button)
 	_skip_hint = _lbl("ESC / ENTER = SKIP.   OR PRESS AGAIN TO SKIP", 9, CREAM, 6, INK)
 	_skip_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -1283,3 +1291,31 @@ func _sfx(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
 	_sfx_root.add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
+
+
+func _setup_skip_audio() -> void:
+	_select_audio_player = AudioStreamPlayer.new()
+	_select_audio_player.stream = SELECT_AUDIO
+	_select_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	_select_audio_player.bus = _bus(&"SFX")
+	add_child(_select_audio_player)
+
+	_click_audio_player = AudioStreamPlayer.new()
+	_click_audio_player.stream = CLICK_AUDIO
+	_click_audio_player.volume_db = UI_AUDIO_VOLUME_DB
+	_click_audio_player.bus = _bus(&"SFX")
+	add_child(_click_audio_player)
+
+
+func _play_select_sound() -> void:
+	if _select_audio_player == null or not _select_audio_player.is_inside_tree():
+		return
+	_select_audio_player.stop()
+	_select_audio_player.play()
+
+
+func _play_click_sound() -> void:
+	if _click_audio_player == null or not _click_audio_player.is_inside_tree():
+		return
+	_click_audio_player.stop()
+	_click_audio_player.play()
