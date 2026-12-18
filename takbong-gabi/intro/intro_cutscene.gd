@@ -518,13 +518,6 @@ func _show_title() -> void:
 			if not _finished:
 				_sfx("type_tick", -16.0, 0.6 + 0.05 * i))
 
-	var sub := _lbl("9 NIGHTS.   9 MASSES.   DON'T BE LATE.", 16, AMBER, 12, INK)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.position = Vector2(cx - W * 0.5, 276)
-	sub.size = Vector2(W, 24)
-	sub.modulate.a = 0.0
-	_ui.add_child(sub)
-	create_tween().tween_property(sub, "modulate:a", 1.0, 0.5).set_delay(1.2)
 	_sfx("title_hit", -3.0)
 	_shake_camera(12.0, 0.5)
 	_flash(0.02, 0.25)
