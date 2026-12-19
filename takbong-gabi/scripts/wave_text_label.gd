@@ -45,9 +45,9 @@ func _process(delta: float) -> void:
 	_wave_time += delta
 	for index in _glyph_labels.size():
 		var phase: float = _wave_time * WAVE_SPEED - float(index) * CHARACTER_PHASE
-		var glyph_position: Vector2 = _glyph_labels[index].position
-		glyph_position.y = sin(phase) * WAVE_AMPLITUDE
-		_glyph_labels[index].position = glyph_position
+		var offset_y: float = sin(phase) * WAVE_AMPLITUDE
+		_glyph_labels[index].offset_top = offset_y
+		_glyph_labels[index].offset_bottom = offset_y
 
 
 func _rebuild_glyphs() -> void:
@@ -65,7 +65,7 @@ func _rebuild_glyphs() -> void:
 			character, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size
 		)
 		var cell := Control.new()
-		cell.custom_minimum_size = Vector2(glyph_size.x, 0.0)
+		cell.custom_minimum_size = glyph_size
 		cell.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_glyph_row.add_child(cell)
