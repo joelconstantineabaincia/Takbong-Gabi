@@ -82,6 +82,7 @@ var _sfx_value_label: Label
 
 
 func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color("#0c1029"))
 	_ensure_audio_buses()
 	_setup_ui_audio()
 	_setup_options_menu()

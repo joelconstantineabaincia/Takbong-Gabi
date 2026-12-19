@@ -23,14 +23,15 @@ var _choir_tween: Tween
 
 func _ready() -> void:
 	current_speed = base_scroll_speed
-	var view_width: float = get_viewport_rect().size.x
-	
-	for layer: Parallax2D in [sky, city, road, foreground]:
-		var sprite := layer.get_node_or_null("Sprite2D") as Sprite2D
-		if sprite and sprite.texture:
-			layer.repeat_size.x = sprite.texture.get_width() * sprite.scale.x
-		else:
-			layer.repeat_size.x = view_width
+	RenderingServer.set_default_clear_color(Color("#0c1029"))
+	for layer: Parallax2D in [sky, city, road]:
+		var layer_width: float = _get_layer_width(layer)
+		if layer_width > 0.0:
+			layer.repeat_size.x = layer_width
+	foreground.repeat_size.x = maxf(1152.0, get_viewport_rect().size.x)
+	foreground.repeat_times = 1
+	_update_repeat_times()
+	get_viewport().size_changed.connect(_update_repeat_times)
 
 	_church_audio_player = AudioStreamPlayer.new()
 	_church_audio_player.volume_db = DISTANT_VOLUME_DB
@@ -79,3 +80,27 @@ func _stop_choir_tween() -> void:
 	if _choir_tween and _choir_tween.is_valid():
 		_choir_tween.kill()
 	_choir_tween = null
+
+
+func _get_layer_width(layer: Parallax2D) -> float:
+	for child in layer.get_children():
+		if child is Sprite2D and (child as Sprite2D).texture:
+			var sprite := child as Sprite2D
+			return sprite.texture.get_width() * sprite.scale.x
+		if child is AnimatedSprite2D:
+			var anim := child as AnimatedSprite2D
+			if anim.sprite_frames and anim.sprite_frames.has_animation(&"default") and anim.sprite_frames.get_frame_count(&"default") > 0:
+				var tex: Texture2D = anim.sprite_frames.get_frame_texture(&"default", 0)
+				if tex:
+					return tex.get_width() * anim.scale.x
+	if layer.repeat_size.x > 0.0:
+		return layer.repeat_size.x
+	return get_viewport_rect().size.x
+
+
+func _update_repeat_times() -> void:
+	var view_width: float = get_viewport_rect().size.x
+	for layer: Parallax2D in [sky, city, road]:
+		if layer.repeat_size.x > 0.0:
+			layer.repeat_times = maxi(3, int(ceil(view_width / layer.repeat_size.x)) + 2)
+	foreground.repeat_size.x = maxf(1152.0, view_width)

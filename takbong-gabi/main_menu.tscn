@@ -190,6 +190,7 @@ script = ExtResource("2_scroll")
 
 [node name="Sky" type="Parallax2D" parent="Background"]
 repeat_size = Vector2(1152, 0)
+repeat_times = 4
 
 [node name="SkyAnim" type="AnimatedSprite2D" parent="Background/Sky"]
 centered = false
@@ -201,6 +202,7 @@ script = ExtResource("8_fx")
 
 [node name="City" type="Parallax2D" parent="Background"]
 repeat_size = Vector2(1152, 0)
+repeat_times = 4
 
 [node name="CityAnim" type="AnimatedSprite2D" parent="Background/City"]
 position = Vector2(0, 300)
@@ -210,6 +212,7 @@ autoplay = "default"
 
 [node name="Road" type="Parallax2D" parent="Background"]
 repeat_size = Vector2(1152, 0)
+repeat_times = 4
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Road"]
 position = Vector2(0, 540)
@@ -219,6 +222,7 @@ texture = ExtResource("5_road")
 [node name="Foreground" type="Parallax2D" parent="Background"]
 z_index = 10
 repeat_size = Vector2(1152, 0)
+repeat_times = 4
 
 [node name="Post" type="AnimatedSprite2D" parent="Background/Foreground"]
 position = Vector2(400, 0)
@@ -295,7 +299,7 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_Distance")
 script = ExtResource("23_wave_text")
-wave_vertical_offset = -18.0
+wave_vertical_offset = 0.0
 text = "0m"
 horizontal_alignment = 1
 vertical_alignment = 1
